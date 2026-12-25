@@ -8,9 +8,6 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Chart.js CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
   <!-- Leaflet.js CSS & JS CDN -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -187,145 +184,111 @@
     </div>
   </header>
 
-  <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mt-5 w-full">
-    <div class="bg-gradient-to-r from-amber-50 via-rose-50 to-orange-50 border-l-4 border-rose-500 rounded-2xl p-4 sm:p-5 shadow-sm">
-      <div class="flex items-start space-x-3.5">
-        <div class="w-9 h-9 rounded-xl bg-rose-500 text-white flex items-center justify-center flex-shrink-0 mt-0.5 shadow">
-          <i class="fa-solid fa-triangle-exclamation text-base"></i>
-        </div>
-        <div class="flex-1 text-sm text-slate-800">
-          <div class="flex flex-wrap items-center gap-2 mb-1">
-            <h3 class="font-bold text-rose-900 text-base">全域生活架構師：行前致命衝突與物流預警 (Proactive Warnings)</h3>
-            <span class="bg-rose-100 text-rose-800 text-xs px-2 py-0.5 rounded-full font-bold">D1-D2 電車無痛接駁 ➔ D3 取車</span>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-2">
-            <div class="bg-white/80 p-3 rounded-xl border border-rose-200">
-              <strong class="text-rose-900 block mb-1"><i class="fa-solid fa-train mr-1"></i> D1-D2 純電車零自駕壓力：</strong>
-              那霸市區停車位每晚須額外付費、市區塞車且右駕適應期長。<strong>前兩天改搭單軌電車 (Yui Rail)</strong>，機場 11 分鐘直達旭橋站，步行 6~8 分鐘即達 <strong>THE NEST那覇</strong>（推行李亦可搭 2 台計程車約 3 分鐘、600 日圓/車），省下 2 車整整 2 天的租金與停車費！
-              <p class="text-xs text-slate-600 mt-1 leading-relaxed">💡 <strong>行李先遣策略</strong>：11:45 抵達 <strong>THE NEST那覇</strong> 先寄放 8 人大件行李，飯店距傑克牛排館僅 250m（步行 3 分鐘！），全員輕裝享用牛排與參拜波上宮。</p>
-            </div>
-            <div class="bg-white/80 p-3 rounded-xl border border-amber-200">
-              <strong class="text-amber-900 block mb-1"><i class="fa-solid fa-water mr-1"></i> D3 小祿站寄放 ➔ DMM 水族館 ➔ 15:30 取車：</strong>
-              09:00 自 <strong>THE NEST那覇</strong> 退房前往小祿站（步行 7 分至旭橋站搭單軌 6 分，或直接搭 2 台計程車約 7 分鐘/900 日圓直達 AEON 那霸店）。<strong>【行李寄放警訊】</strong>小祿站內特大置物櫃僅約 2~4 格，難以容納 8 人大行李箱。
-              <p class="text-xs text-slate-600 mt-1 leading-relaxed">💡 <strong>專家解法</strong>：走空橋直通 <strong>AEON 那霸店 (2F/1F)</strong> 寄放行李，站前分搭 2 台計程車（約 15 分鐘、2,000 日圓/車）直達 DMM 水族館，15:30 準時從小祿站搭接駁車取車北上！</p>
-            </div>
-            <div class="bg-white/80 p-3 rounded-xl border border-sky-200">
-              <strong class="text-sky-900 block mb-1"><i class="fa-solid fa-route mr-1"></i> D6 恩納南下返台防塞卡點：</strong>
-              後 3 晚入住 <strong>Onna Oceanview suites</strong>（恩納仲泊，附免費停車與廚房），<strong>Day 6 返台日是從恩納村南下直奔那霸</strong>。2/4 為小年夜返鄉潮，沖繩自動車道南下傍晚容易回堵。
-              <p class="text-xs text-slate-600 mt-1 leading-relaxed">💡 <strong>時間錨點</strong>：務必於 16:30 前完成南部行程抵達油站與還車門市，確保 17:55（起飛前 2.5 小時）抵達那霸機場安檢。</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <main class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full space-y-8 flex-1">
 
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <!-- Stamina Chart -->
-      <div class="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-        <div class="flex items-center justify-between mb-3">
-          <div>
-            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-              <i class="fa-solid fa-chart-line text-sky-600"></i>
-              每日體能負荷與駕駛疲勞指數 (Family Stamina Curve)
-            </h2>
-            <p class="text-xs text-slate-500">科學化評估：前 2 天單軌電車零自駕 ➔ D3 起駕遷徙 ➔ 後 3 天北部征伐（最高分100）</p>
-          </div>
-          <span class="text-xs font-semibold px-2.5 py-1 bg-sky-50 text-sky-700 rounded-lg border border-sky-200">
-            D1-D2 駕駛精力零耗損
-          </span>
-        </div>
-        <div class="h-64 relative">
-          <canvas id="staminaChart"></canvas>
-        </div>
-        <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs">
-          <div class="p-2 rounded-lg bg-sky-50 border border-sky-100">
-            <span class="text-sky-600 block font-semibold">D1-D2 那霸單軌</span>
-            <span class="font-bold text-slate-700">司機零駕駛 / 悠閒散步</span>
-          </div>
-          <div class="p-2 rounded-lg bg-amber-50 border border-amber-100">
-            <span class="text-amber-600 block font-semibold">D3 DMM水族館+取車</span>
-            <span class="font-bold text-amber-800">小祿寄放/15:30取車北上</span>
-          </div>
-          <div class="p-2 rounded-lg bg-rose-50 border border-rose-100">
-            <span class="text-rose-600 block font-semibold">D4-D5 中北部雙水族與大放電</span>
-            <span class="font-bold text-rose-800">水族館/古宇利/21世紀公園/來客夢</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Weather & Cherry Blossom Overview -->
-      <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between h-full">
+    <section class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm" id="weatherForecastSection">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-200">
         <div>
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-              <i class="fa-solid fa-cloud-sun text-amber-500"></i>
-              沖繩初春氣候與寒緋櫻花期矩陣
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-cloud-sun-rain text-sky-600"></i>
+              沖繩本島專業氣象預報與氣候基準（溫度・風力・降雨機率）
             </h2>
-            <span class="text-xs bg-rose-50 text-rose-600 font-bold px-2 py-0.5 rounded-full border border-rose-200">
+            <span class="text-[11px] bg-rose-50 text-rose-600 font-bold px-2 py-0.5 rounded-full border border-rose-200 whitespace-nowrap">
               🌸 日本最早櫻花祭
             </span>
           </div>
-          <p class="sm:hidden text-[11px] text-slate-400 mb-1 flex items-center gap-1">
-            <i class="fa-solid fa-arrows-left-right"></i> 左右滑動可檢視完整氣候與穿著建議
+          <p id="jma-forecast-status" class="text-xs text-slate-500 flex items-center gap-1.5">
+            <i class="fa-solid fa-circle-info text-sky-500"></i>
+            資料來源：日本氣象廳 (JMA) 1991–2020 平年值基準 · 出發前 7 天自動同步即時預報
           </p>
-          <div class="overflow-x-auto custom-scrollbar">
-            <table class="w-full min-w-[480px] text-xs text-left">
-              <thead>
-                <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
-                  <th class="py-2 px-2 font-semibold">日期/地區</th>
-                  <th class="py-2 px-2 font-semibold">氣溫範圍</th>
-                  <th class="py-2 px-2 font-semibold">氣候特徵</th>
-                  <th class="py-2 px-2 font-semibold">建議穿著重點</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100">
-                <tr class="hover:bg-slate-50/50">
-                  <td class="py-2.5 px-2 font-bold text-slate-800">1/30 (六) 那霸</td>
-                  <td class="py-2.5 px-2 text-sky-700 font-medium">17°C - 21°C</td>
-                  <td class="py-2.5 px-2">市區溫和微風</td>
-                  <td class="py-2.5 px-2 text-slate-600">休閒長袖、薄夾克外套</td>
-                </tr>
-                <tr class="hover:bg-slate-50/50">
-                  <td class="py-2.5 px-2 font-bold text-slate-800">1/31 (日) 那霸/南部</td>
-                  <td class="py-2.5 px-2 text-sky-700 font-medium">18°C - 22°C</td>
-                  <td class="py-2.5 px-2">晴時多雲舒適</td>
-                  <td class="py-2.5 px-2 text-slate-600">輕便健行鞋、遮陽帽</td>
-                </tr>
-                <tr class="hover:bg-slate-50/50">
-                  <td class="py-2.5 px-2 font-bold text-slate-800">2/01 (一) 宇流麻/恩納</td>
-                  <td class="py-2.5 px-2 text-sky-700 font-medium">16°C - 20°C</td>
-                  <td class="py-2.5 px-2">海風漸強</td>
-                  <td class="py-2.5 px-2 text-slate-600">透氣長袖+防風背心</td>
-                </tr>
-                <tr class="hover:bg-slate-50/50">
-                  <td class="py-2.5 px-2 font-bold text-slate-800">2/02 (二) 本部/八重岳</td>
-                  <td class="py-2.5 px-2 text-sky-700 font-medium">15°C - 19°C</td>
-                  <td class="py-2.5 px-2">八重岳櫻花盛開</td>
-                  <td class="py-2.5 px-2 text-slate-600">抓絨防風外套、好走球鞋</td>
-                </tr>
-                <tr class="hover:bg-slate-50/50">
-                  <td class="py-2.5 px-2 font-bold text-slate-800">2/03 (三) 名護/宇流麻/北中城</td>
-                  <td class="py-2.5 px-2 text-sky-700 font-medium">16°C - 20°C</td>
-                  <td class="py-2.5 px-2">晴時多雲微風</td>
-                  <td class="py-2.5 px-2 text-slate-600">舒適休閒長袖、運動球鞋</td>
-                </tr>
-                <tr class="hover:bg-slate-50/50">
-                  <td class="py-2.5 px-2 font-bold text-slate-800">2/04 (四) 恩納/宇流麻/浦添/那霸</td>
-                  <td class="py-2.5 px-2 text-sky-700 font-medium">17°C - 21°C</td>
-                  <td class="py-2.5 px-2">多雲轉涼返台</td>
-                  <td class="py-2.5 px-2 text-slate-600">舒適長褲、登機保暖外套</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
         </div>
 
-        <div class="mt-3 p-3 rounded-xl bg-amber-50/80 border border-amber-200 text-xs text-amber-900">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <a href="https://www.jma.go.jp/bosai/forecast/#area_type=offices&area_code=471000" target="_blank" rel="noopener noreferrer"
+             class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold shadow-sm transition inline-flex items-center gap-1.5 whitespace-nowrap">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> 日本氣象廳 沖繩本島天氣預報
+          </a>
+          <a href="https://www.jma.go.jp/bosai/temperature/#area_type=offices&area_code=471000" target="_blank" rel="noopener noreferrer"
+             class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold transition inline-flex items-center gap-1.5 whitespace-nowrap">
+            <i class="fa-solid fa-temperature-half"></i> 2 週間氣溫預報
+          </a>
+          <a href="https://www.jma.go.jp/bosai/nowc/#zoom:9/lat:26.45/lon:127.85/colordepth:normal/elements:hrpns&slmcs" target="_blank" rel="noopener noreferrer"
+             class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 font-semibold transition inline-flex items-center gap-1.5 whitespace-nowrap">
+            <i class="fa-solid fa-radar"></i> 即時降雨雷達 (Nowcast)
+          </a>
+        </div>
+      </div>
+
+      <p class="sm:hidden text-[11px] text-slate-400 mb-1.5 flex items-center gap-1">
+        <i class="fa-solid fa-arrows-left-right"></i> 左右滑動可檢視完整氣溫、風力、降雨機率與穿著建議
+      </p>
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full min-w-[680px] text-xs text-left">
+          <thead>
+            <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <th class="py-2.5 px-3 font-semibold whitespace-nowrap">日期 / 活動區域</th>
+              <th class="py-2.5 px-3 font-semibold whitespace-nowrap">氣溫預估（低溫～高溫 / 體感）</th>
+              <th class="py-2.5 px-3 font-semibold whitespace-nowrap">風向與風力（平均 / 陣風 / 風級）</th>
+              <th class="py-2.5 px-3 font-semibold whitespace-nowrap">降雨機率（平年參考）</th>
+              <th class="py-2.5 px-3 font-semibold whitespace-nowrap">穿著與戶外防護重點</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100" id="weather-tbody">
+            <tr class="hover:bg-slate-50/70" data-date="2027-01-30">
+              <td class="py-3 px-3 font-bold text-slate-800 whitespace-nowrap">1/30 (六) 那霸市區</td>
+              <td class="py-3 px-3 temp-cell"><span class="font-bold text-sky-700">15°C – 20°C</span><span class="text-[11px] text-slate-500 block">體感 14–19°C</span></td>
+              <td class="py-3 px-3 wind-cell text-slate-700">北北東風 <strong>5.3 m/s</strong><span class="text-[11px] text-slate-500 block">約 3–4 級風</span></td>
+              <td class="py-3 px-3 pop-cell"><span class="inline-flex items-center px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 font-bold border border-sky-200">35% – 40%</span><span class="text-[11px] text-slate-500 block mt-0.5">多雲偶短暫陣雨</span></td>
+              <td class="py-3 px-3 text-slate-600">休閒長袖＋輕防風夾克、摺疊傘</td>
+            </tr>
+            <tr class="hover:bg-slate-50/70" data-date="2027-01-31">
+              <td class="py-3 px-3 font-bold text-slate-800 whitespace-nowrap">1/31 (日) 那霸 / 首里 / 浦添</td>
+              <td class="py-3 px-3 temp-cell"><span class="font-bold text-sky-700">15°C – 20°C</span><span class="text-[11px] text-slate-500 block">體感 14–19°C</span></td>
+              <td class="py-3 px-3 wind-cell text-slate-700">北北東風 <strong>5.2 m/s</strong><span class="text-[11px] text-slate-500 block">3–4 級，高地陣風 7 m/s</span></td>
+              <td class="py-3 px-3 pop-cell"><span class="inline-flex items-center px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 font-bold border border-sky-200">35% – 40%</span><span class="text-[11px] text-slate-500 block mt-0.5">晴時多雲</span></td>
+              <td class="py-3 px-3 text-slate-600">透氣洋蔥式穿搭、浦添公園備防風薄外套</td>
+            </tr>
+            <tr class="hover:bg-slate-50/70" data-date="2027-02-01">
+              <td class="py-3 px-3 font-bold text-slate-800 whitespace-nowrap">2/01 (一) 豐見城 / 北谷 / 恩納</td>
+              <td class="py-3 px-3 temp-cell"><span class="font-bold text-sky-700">15°C – 20°C</span><span class="text-[11px] text-slate-500 block">體感 13–18°C</span></td>
+              <td class="py-3 px-3 wind-cell text-slate-700">北風 <strong>5.2 m/s</strong><span class="text-[11px] text-slate-500 block">3–4 級，西海岸陣風 8 m/s</span></td>
+              <td class="py-3 px-3 pop-cell"><span class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-bold border border-amber-200">40% – 45%</span><span class="text-[11px] text-slate-500 block mt-0.5">海風明顯、多雲</span></td>
+              <td class="py-3 px-3 text-slate-600">室內水族館輕裝＋海濱防風連帽外套</td>
+            </tr>
+            <tr class="hover:bg-slate-50/70" data-date="2027-02-02">
+              <td class="py-3 px-3 font-bold text-slate-800 whitespace-nowrap">2/02 (二) 本部 / 古宇利 / 八重岳</td>
+              <td class="py-3 px-3 temp-cell"><span class="font-bold text-sky-700">14°C – 19°C</span><span class="text-[11px] text-slate-500 block">山區體感 12–16°C</span></td>
+              <td class="py-3 px-3 wind-cell text-slate-700">北～北北東風 <strong>4–6 m/s</strong><span class="text-[11px] text-slate-500 block">跨海橋/山頂陣風 8–10 m/s</span></td>
+              <td class="py-3 px-3 pop-cell"><span class="inline-flex items-center px-2 py-0.5 rounded-full bg-rose-50 text-rose-800 font-bold border border-rose-200">40% – 50%</span><span class="text-[11px] text-slate-500 block mt-0.5">北部易有局部短暫雨</span></td>
+              <td class="py-3 px-3 text-slate-600">防風保暖抓絨外套、連帽抗風衣、好走球鞋</td>
+            </tr>
+            <tr class="hover:bg-slate-50/70" data-date="2027-02-03">
+              <td class="py-3 px-3 font-bold text-slate-800 whitespace-nowrap">2/03 (三) 名護 / 宇流麻 / 北中城</td>
+              <td class="py-3 px-3 temp-cell"><span class="font-bold text-sky-700">14°C – 20°C</span><span class="text-[11px] text-slate-500 block">體感 13–18°C</span></td>
+              <td class="py-3 px-3 wind-cell text-slate-700">北北東風 <strong>3.8–5 m/s</strong><span class="text-[11px] text-slate-500 block">3 級，海濱陣風 7 m/s</span></td>
+              <td class="py-3 px-3 pop-cell"><span class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-bold border border-amber-200">35% – 45%</span><span class="text-[11px] text-slate-500 block mt-0.5">晴時多雲偶陣雨</span></td>
+              <td class="py-3 px-3 text-slate-600">休閒長袖＋防風外套、公園玩沙備用衣褲</td>
+            </tr>
+            <tr class="hover:bg-slate-50/70" data-date="2027-02-04">
+              <td class="py-3 px-3 font-bold text-slate-800 whitespace-nowrap">2/04 (四) 恩納 / 宇流麻 / 浦添 / 那霸</td>
+              <td class="py-3 px-3 temp-cell"><span class="font-bold text-sky-700">15°C – 20°C</span><span class="text-[11px] text-slate-500 block">體感 14–19°C</span></td>
+              <td class="py-3 px-3 wind-cell text-slate-700">北風 <strong>5.2 m/s</strong><span class="text-[11px] text-slate-500 block">3–4 級，萬座毛斷崖陣風 8–9 m/s</span></td>
+              <td class="py-3 px-3 pop-cell"><span class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-bold border border-amber-200">35% – 45%</span><span class="text-[11px] text-slate-500 block mt-0.5">多雲偏涼</span></td>
+              <td class="py-3 px-3 text-slate-600">舒適長褲、萬座毛防風帽、登機保暖外套</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200 text-sky-900 leading-relaxed">
+          <i class="fa-solid fa-database mr-1 text-sky-600"></i>
+          <strong>JMA 氣候基準說明</strong>：那霸 1–2 月平年均溫 17.3–17.5°C（平均風速 5.2–5.3 m/s）、名護 16.5–16.8°C（3.8 m/s）。實際逐日精準預報請於出發前 7 天內點擊上方 <a href="https://www.jma.go.jp/bosai/forecast/#area_type=offices&area_code=471000" target="_blank" rel="noopener noreferrer" class="underline font-bold hover:text-sky-700">日本氣象廳官網</a> 檢視。
+        </div>
+        <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200 text-amber-900 leading-relaxed">
           <i class="fa-solid fa-seedling mr-1 text-amber-600"></i>
-          <strong>花期預報情報</strong>：本部八重岳種植逾 7,000 株<strong>琉球寒緋櫻</strong>，盛開期正落在 1 月底至 2 月初。Day 4 將安排深入八重岳櫻花祭，步道平整開闊，自駕穿梭粉紅花海！
+          <strong>八重岳寒緋櫻花期情報</strong>：本部八重岳種植逾 7,000 株<strong>琉球寒緋櫻</strong>，盛開期正落在 1 月底至 2 月初。Day 4 安排深入八重岳櫻花祭，步道平整開闊，自駕穿梭粉紅花海！
         </div>
       </div>
     </section>
@@ -995,6 +958,37 @@
           </ul>
         </div>
       </div>
+
+      <!-- Consolidated Schedule Risk Alerts -->
+      <div class="mt-5 pt-5 border-t border-slate-700">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-sm sm:text-base font-bold text-rose-300 flex items-center gap-2">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            最新排程風險與關鍵卡點提醒 (Schedule Risk Alerts)
+          </h3>
+          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/30 font-semibold">
+            依最新定案行程彙整
+          </span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="bg-slate-800/90 p-3.5 rounded-xl border border-amber-500/30 leading-relaxed">
+            <strong class="text-amber-300 block mb-1"><i class="fa-solid fa-suitcase-rolling mr-1.5"></i> D3 行李寄放與 15:30 取車接駁</strong>
+            <p class="text-slate-300">09:00 自 <strong>THE NEST那覇</strong> 退房前往小祿站（帶大行李可直接分搭 2 台計程車約 7 分鐘直達 AEON 那霸店）；小祿單軌站內大型置物櫃僅約 2~4 格，務必改寄 <strong>AEON 那霸店 (2F/1F)</strong>。DMM 水族館後 <strong>14:30 準時出發</strong>返回取行李，確保 15:30 接駁取車。</p>
+          </div>
+          <div class="bg-slate-800/90 p-3.5 rounded-xl border border-rose-500/30 leading-relaxed">
+            <strong class="text-rose-300 block mb-1"><i class="fa-solid fa-utensils mr-1.5"></i> 熱門餐廳 30 天訂位與公休日控管</strong>
+            <p class="text-slate-300">D1 晚餐「うなぎ料理 彥 パレット店」（+81 98-866-6551，可訂 4~15 人包廂）、D2「琉球之牛 那霸國際通店」、D4「燒肉本部牧場 本部店」均建議提前 30 天訂位；另留意 D5「幸ちゃんそば」約 15:00 售完即止、D6「うるま市民食堂」建議 11:30 抵達避開排隊（L.O. 15:30）。</p>
+          </div>
+          <div class="bg-slate-800/90 p-3.5 rounded-xl border border-sky-500/30 leading-relaxed">
+            <strong class="text-sky-300 block mb-1"><i class="fa-solid fa-car-rear mr-1.5"></i> D6 返台日車程與小年夜防塞卡點（2/04 週四）</strong>
+            <p class="text-slate-300">當日動線為「恩納 ➔ 萬座毛 ➔ うるま市民食堂 ➔ 港川 ➔ ASHIBINAA Outlet」，2/04 逢小年夜前夕返鄉車潮，務必 <strong>16:30 準時離開 Outlet</strong> 前往加油站與門市還車（17:00 還車），確保 <strong>17:45（起飛前 2.5 小時）</strong>抵達那霸機場安檢。</p>
+          </div>
+          <div class="bg-slate-800/90 p-3.5 rounded-xl border border-emerald-500/30 leading-relaxed">
+            <strong class="text-emerald-300 block mb-1"><i class="fa-solid fa-wind mr-1.5"></i> 北部山路日落與冬季強海風防護</strong>
+            <p class="text-slate-300">D4 八重岳櫻花祭車流較多且 2 月初約 18:10 日落，建議 <strong>17:30–17:45 前下山</strong>前往本部牧場；古宇利跨海大橋、萬座毛斷崖與 21 世紀之森公園冬季海風陣風可達 <strong>8–10 m/s</strong>，全體成員務必隨身攜帶防風連帽外套。</p>
+          </div>
+        </div>
+      </div>
     </section>
 
   </main>
@@ -1410,83 +1404,63 @@
       renderDayRoute(dayIndex);
     }
 
-    function initStaminaChart() {
-      const ctx = document.getElementById('staminaChart').getContext('2d');
-      const isMobileChart = window.innerWidth < 640;
-      const chartLabels = isMobileChart
-        ? ['D1 那霸', 'D2 首里/浦添', 'D3 DMM/取車', 'D4 美麗海/櫻花', 'D5 名護/來客夢', 'D6 市民食堂/返台']
-        : ['D1 單軌/牛排/波上宮/彥パレット店', 'D2 單軌/首里城/達磨寺/浦添溜滑梯', 'D3 小祿寄放/DMM水族館/15:30取車', 'D4 美麗海/古宇利/八重岳櫻花', 'D5 動植物園/21世紀公園/名護麵/來客夢', 'D6 萬座毛/市民食堂/港川/Outlet/返台'];
-      new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: chartLabels,
-          datasets: [
-            {
-              label: '駕駛自駕疲勞指數 (司機)',
-              data: [0, 0, 52, 62, 46, 45],
-              borderColor: '#0284c7',
-              backgroundColor: 'rgba(2, 132, 199, 0.1)',
-              borderWidth: 2.5,
-              tension: 0.35,
-              fill: true,
-              pointBackgroundColor: '#0284c7',
-              pointRadius: 4
-            },
-            {
-              label: '5歲/8歲 幼童體能消耗指數',
-              data: [30, 48, 65, 68, 62, 40],
-              borderColor: '#e11d48',
-              backgroundColor: 'rgba(225, 29, 72, 0.08)',
-              borderWidth: 2.5,
-              borderDash: [5, 5],
-              tension: 0.35,
-              fill: true,
-              pointBackgroundColor: '#e11d48',
-              pointRadius: 4
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: {
-              position: 'top',
-              labels: {
-                boxWidth: 12,
-                font: { size: 11, family: 'Inter' }
-              }
-            },
-            tooltip: {
-              callbacks: {
-                label: function(context) {
-                  return context.dataset.label + ': ' + context.parsed.y + ' 分';
-                }
-              }
-            }
-          },
-          scales: {
-            y: {
-              min: 0,
-              max: 100,
-              ticks: {
-                stepSize: 20,
-                font: { size: 10 }
-              },
-              grid: { color: '#f1f5f9' }
-            },
-            x: {
-              ticks: { font: { size: 11 } },
-              grid: { display: false }
+    async function syncJmaLiveForecast() {
+      try {
+        const res = await fetch('https://www.jma.go.jp/bosai/forecast/data/forecast/471000.json');
+        if (!res.ok) return;
+        const data = await res.json();
+        const weekly = data && data[1];
+        if (!weekly || !weekly.timeSeries) return;
+
+        const weatherSeries = weekly.timeSeries[0];
+        const tempSeries = weekly.timeSeries[2];
+        const dates = (weatherSeries && weatherSeries.timeDefines) || [];
+        const pops = (weatherSeries && weatherSeries.areas && weatherSeries.areas[0] && weatherSeries.areas[0].pops) || [];
+        const tMinArr = (tempSeries && tempSeries.areas && tempSeries.areas[0] && tempSeries.areas[0].tempsMin) || [];
+        const tMaxArr = (tempSeries && tempSeries.areas && tempSeries.areas[0] && tempSeries.areas[0].tempsMax) || [];
+
+        let updatedCount = 0;
+        dates.forEach((iso, i) => {
+          const dayKey = iso.slice(0, 10);
+          const row = document.querySelector(`tr[data-date="${dayKey}"]`);
+          if (!row) return;
+          const tMin = tMinArr[i];
+          const tMax = tMaxArr[i];
+          const pop = pops[i];
+          if (tMin && tMax) {
+            const tempCell = row.querySelector('.temp-cell');
+            if (tempCell) {
+              tempCell.innerHTML = `<span class="font-bold text-sky-700">${tMin}°C – ${tMax}°C</span><span class="text-[11px] text-emerald-600 block font-semibold">JMA 即時預報</span>`;
+              updatedCount++;
             }
           }
+          if (pop !== undefined && pop !== '') {
+            const popCell = row.querySelector('.pop-cell');
+            if (popCell) {
+              const popNum = Number(pop);
+              const badgeCls = popNum >= 50
+                ? 'bg-rose-50 text-rose-800 border-rose-200'
+                : (popNum >= 40 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-sky-50 text-sky-800 border-sky-200');
+              popCell.innerHTML = `<span class="inline-flex items-center px-2 py-0.5 rounded-full font-bold border ${badgeCls}">${pop}%</span><span class="text-[11px] text-emerald-600 block mt-0.5 font-semibold">JMA 即時預報</span>`;
+              updatedCount++;
+            }
+          }
+        });
+
+        if (updatedCount > 0) {
+          const statusEl = document.getElementById('jma-forecast-status');
+          if (statusEl) {
+            statusEl.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-500"></i> 已同步日本氣象廳 (JMA) 即時官方預報';
+          }
         }
-      });
+      } catch (e) {
+        // Silently retain verified JMA 1991–2020 climate normal baseline
+      }
     }
 
     window.onload = function() {
       initMap();
-      initStaminaChart();
+      syncJmaLiveForecast();
       window.addEventListener('resize', () => {
         if (map) map.invalidateSize();
       });
