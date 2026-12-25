@@ -143,6 +143,47 @@
       70% { transform: scale(1.8); opacity: 0; }
       100% { transform: scale(1.8); opacity: 0; }
     }
+    .timeline-pin-ball {
+      position: absolute;
+      left: -45px;
+      top: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.15s ease;
+    }
+    .timeline-pin-ball:hover {
+      transform: scale(1.18);
+    }
+    .timeline-pin-inline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      vertical-align: middle;
+      margin-right: 3px;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+      transition: transform 0.15s ease;
+    }
+    .timeline-pin-inline:hover {
+      transform: scale(1.15);
+    }
   </style>
 </head>
 
@@ -209,7 +250,7 @@
              class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold shadow-sm transition inline-flex items-center gap-1.5 whitespace-nowrap">
             <i class="fa-solid fa-arrow-up-right-from-square"></i> 日本氣象廳 沖繩本島天氣預報
           </a>
-          <a href="https://www.jma.go.jp/bosai/temperature/#area_type=offices&area_code=471000" target="_blank" rel="noopener noreferrer"
+          <a href="https://www.data.jma.go.jp/cpd/twoweek/" target="_blank" rel="noopener noreferrer"
              class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold transition inline-flex items-center gap-1.5 whitespace-nowrap">
             <i class="fa-solid fa-temperature-half"></i> 2 週間氣溫預報
           </a>
@@ -346,9 +387,9 @@
               </a>
             </div>
 
-            <div class="relative pl-6 border-l-2 border-sky-200 space-y-5 my-4">
+            <div class="relative pl-8 border-l-2 border-sky-200 space-y-5 my-4">
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(1, 1)" title="定位地圖第 1 站" class="timeline-pin-ball bg-amber-600">1</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">08:10 - 10:50</span>
                   <h4 class="font-bold text-sm text-slate-900">CI120 班機啟航抵達沖繩那霸機場 (OKA)</h4>
@@ -357,7 +398,7 @@
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(1, 2)" title="定位地圖第 2 站" class="timeline-pin-ball bg-amber-600">2</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">11:45 - 12:15</span>
                   <h4 class="font-bold text-sm text-slate-900">旭橋站抵達 ➔ THE NEST那覇 (THE NEST Naha) 先遣寄放行李</h4>
@@ -366,7 +407,7 @@
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-rose-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(1, 3)" title="定位地圖第 3 站" class="timeline-pin-ball bg-rose-600">3</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">12:30 - 13:45</span>
                   <h4 class="font-bold text-sm text-rose-900">【必吃名店】傑克牛排館 (Jack's Steak House) 復古鐵板牛排午餐</h4>
@@ -375,7 +416,7 @@
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(1, 4)" title="定位地圖第 4 站" class="timeline-pin-ball bg-sky-600">4</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">14:00 - 15:00</span>
                   <h4 class="font-bold text-sm text-slate-900">波上宮 (Naminoue Shrine) 斷崖神社參拜 ➔ 波之上海灘踏浪</h4>
@@ -384,7 +425,7 @@
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(1, 5)" title="定位地圖第 5 站" class="timeline-pin-ball bg-amber-600">5</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">15:15 - 17:00</span>
                   <h4 class="font-bold text-sm text-slate-900">15:00 準時 Check-in 入住 THE NEST那覇 ➔ 梳洗整頓小憩</h4>
@@ -393,7 +434,7 @@
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-rose-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(1, 6)" title="定位地圖第 6 站" class="timeline-pin-ball bg-rose-600">6</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">17:30 - 19:30</span>
                   <h4 class="font-bold text-sm text-rose-900">【必吃鰻魚名店】うなぎ料理 彥 パレット店 (琉貿百貨 B1F)</h4>
@@ -405,7 +446,7 @@
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-slate-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(1, 7)" title="定位地圖第 7 站" class="timeline-pin-ball bg-sky-600">7</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-slate-700 bg-slate-200 px-2 py-0.5 rounded">19:45 - 21:00</span>
                   <h4 class="font-bold text-sm text-slate-800">出百貨即達國際通入口（縣廳前）散步消食 ➔ 採買點心返房</h4>
@@ -424,18 +465,19 @@
               </a>
             </div>
 
-            <div class="relative pl-6 border-l-2 border-sky-200 space-y-5 my-4">
+            <div class="relative pl-8 border-l-2 border-sky-200 space-y-5 my-4">
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(2, 2)" title="定位地圖第 2 站" class="timeline-pin-ball bg-sky-600">2</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">09:15 - 11:15</span>
+                  <span onclick="focusMapStop(2, 1)" title="定位地圖第 1 站（出發）" class="timeline-pin-inline bg-amber-600">1</span>
                   <h4 class="font-bold text-sm text-slate-900">THE NEST那覇 ➔ 單軌旭橋站 ➔ 首里站 ➔ 首里城公園（守禮門、歡會門與透明復原工坊）</h4>
                 </div>
                 <p class="text-xs text-slate-600 mt-1 leading-relaxed">從 THE NEST那覇 步行約 6~8 分鐘至旭橋站，搭單軌直達終點「首里站」，經平坦綠蔭步道抵達首里城。參觀守禮門、歡會門，並在正殿復原透明工房近距離觀摩日本國寶級工匠傳統榫接技藝。10 歲與 12 歲的孩子能深度理解琉球王國歷史，幼童也能在開闊城垣廣場輕鬆漫步。</p>
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-amber-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(2, 3)" title="定位地圖第 3 站" class="timeline-pin-ball bg-sky-600">3</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded">11:15 - 12:00</span>
                   <h4 class="font-bold text-sm text-slate-900">西來院 達磨寺 (Sairaiin Daruma Temple) & 首里赤田町下町漫步</h4>
@@ -444,7 +486,7 @@
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-rose-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(2, 4)" title="定位地圖第 4 站" class="timeline-pin-ball bg-rose-600">4</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">12:15 - 13:45</span>
                   <h4 class="font-bold text-sm text-rose-900">【必吃名店】首里茶房 美里御殿 (美里うどぅん) 百年古民家午餐</h4>
@@ -455,7 +497,7 @@
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(2, 5)" title="定位地圖第 5 站" class="timeline-pin-ball bg-sky-600">5</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">14:00 - 17:00</span>
                   <h4 class="font-bold text-sm text-emerald-900">【放電大爆發】浦添大公園 (Urasoedai Park) 90公尺滾輪溜滑梯</h4>
@@ -464,14 +506,14 @@
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-rose-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(2, 6)" title="定位地圖第 6 站" class="timeline-pin-ball bg-rose-600">6</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">17:30 - 20:00</span>
                   <h4 class="font-bold text-sm text-rose-900">【必吃頂級和牛盛宴】琉球之牛 那霸國際通店 (Ryukyu No Ushi)</h4>
                 </div>
                 <div class="mt-2 bg-rose-50/70 p-3 rounded-xl border border-rose-200 text-xs text-slate-700">
                   <p><strong>第二晚頂級燒肉盛宴！</strong>自浦添大公園分乘 2 台計程車直達國際通八丁目大樓（車程約 18 分鐘）。建議出發前 30 天線上預訂 17:30 席位。<strong>必點特選黑毛和牛炙燒五花、蔥花特選牛舌、石鍋拌飯與兒童溫醇牛骨湯麵</strong>。入口即化的豐厚油脂瞬間消除午後放電的疲累！</p>
-                  <p class="text-[11px] text-slate-500 mt-1">🚶 <strong>飯後散步消食</strong>：餐後漫步國際通商店街伴手禮店，自牧志站搭單軌 3 站至旭橋（或分搭 2 台計程車約 6~8 分鐘）輕鬆返回 <strong>THE NEST那覇</strong> 休息。</p>
+                  <p class="text-[11px] text-slate-500 mt-1"><span onclick="focusMapStop(2, 7)" title="定位地圖第 7 站（返房）" class="timeline-pin-inline bg-amber-600">7</span><strong>飯後散步消食</strong>：餐後漫步國際通商店街伴手禮店，自牧志站搭單軌 3 站至旭橋（或分搭 2 台計程車約 6~8 分鐘）輕鬆返回 <strong>THE NEST那覇</strong> 休息。</p>
                 </div>
               </div>
             </div>
@@ -486,18 +528,19 @@
               </a>
             </div>
 
-            <div class="relative pl-6 border-l-2 border-sky-200 space-y-5 my-4">
+            <div class="relative pl-8 border-l-2 border-sky-200 space-y-5 my-4">
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(3, 1)" title="定位地圖第 1 站" class="timeline-pin-ball bg-amber-600">1</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">09:00 - 09:30</span>
+                  <span onclick="focusMapStop(3, 2)" title="定位地圖第 2 站（小祿寄物）" class="timeline-pin-inline bg-amber-600">2</span>
                   <h4 class="font-bold text-sm text-slate-900">09:00 THE NEST那覇 退房 ➔ 前往小祿站 AEON 那霸店寄放大件行李</h4>
                 </div>
                 <p class="text-xs text-slate-600 mt-1 leading-relaxed">辦理退房（飯店表定 11:00 前退房，09:00 提早出發），全員可從飯店步行約 7 分鐘至旭橋站搭乘單軌（3 站約 6 分鐘）抵達<strong>小祿站</strong>走天橋直通 <strong>AEON 那霸店 (2F)</strong>；<strong>更省力選擇</strong>：攜帶大行李箱可直接分搭 2 台計程車自飯店門口直達 AEON 那霸店（僅約 7 分鐘、跳表約 900 日圓/車），一次免除上下月台搬運行李的負擔。</p>
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(3, 2)" title="定位地圖第 2 站" class="timeline-pin-ball bg-amber-600">2</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">09:30 - 10:00</span>
                   <h4 class="font-bold text-sm text-slate-900">小祿站前分搭 2 台計程車 ➔ 直達 DMM Kariyushi 水族館 (iias 沖繩豐崎)</h4>
@@ -506,7 +549,7 @@
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(3, 3)" title="定位地圖第 3 站" class="timeline-pin-ball bg-sky-600">3</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">10:00 - 14:15</span>
                   <h4 class="font-bold text-sm text-slate-900">【新世代沉浸體驗】DMM 漫 dive 水族館 (DMM Kariyushi Aquarium) & 商場午餐</h4>
@@ -515,7 +558,7 @@
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(3, 4)" title="定位地圖第 4 站" class="timeline-pin-ball bg-amber-600">4</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">14:30 - 15:15</span>
                   <h4 class="font-bold text-sm text-slate-900">商場門口搭計程車返回小祿站 ➔ 取出寄放行李整裝</h4>
@@ -524,7 +567,7 @@
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-amber-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(3, 4)" title="定位地圖第 4 站" class="timeline-pin-ball bg-amber-600">4</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded">15:30 - 16:30</span>
                   <h4 class="font-bold text-sm text-slate-900">15:30 小祿站搭乘租車行專屬接駁車 ➔ 門市完成取 2 台車手續</h4>
@@ -533,7 +576,7 @@
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-rose-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(3, 5)" title="定位地圖第 5 站" class="timeline-pin-ball bg-rose-600">5</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">17:15 - 19:15</span>
                   <h4 class="font-bold text-sm text-rose-900">【必吃迴轉壽司】美國村 迴轉壽司市場 (Gourmet Sushi Mihama)</h4>
@@ -542,7 +585,7 @@
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(3, 6)" title="定位地圖第 6 站" class="timeline-pin-ball bg-amber-600">6</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">19:45 - 20:30</span>
                   <h4 class="font-bold text-sm text-slate-900">入住 Onna Oceanview suites（恩納海景套房）</h4>
@@ -561,18 +604,19 @@
               </a>
             </div>
 
-            <div class="relative pl-6 border-l-2 border-sky-200 space-y-5 my-4">
+            <div class="relative pl-8 border-l-2 border-sky-200 space-y-5 my-4">
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(4, 2)" title="定位地圖第 2 站" class="timeline-pin-ball bg-sky-600">2</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">08:45 - 12:00</span>
+                  <span onclick="focusMapStop(4, 1)" title="定位地圖第 1 站（恩納出發）" class="timeline-pin-inline bg-amber-600">1</span>
                   <h4 class="font-bold text-sm text-slate-900">沖繩美麗海水族館 (Okinawa Churaumi Aquarium)</h4>
                 </div>
                 <p class="text-xs text-slate-600 mt-1 leading-relaxed">早鳥入館人潮最舒適！駐足於黑潮之海大水槽前欣賞巨型鯨鯊與蝠魟群游、觀看 10:30 戶外海豚劇場、觸摸海星海參，孩童在深海展區大開眼界。</p>
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-warm-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(4, 3)" title="定位地圖第 3 站" class="timeline-pin-ball bg-rose-600">3</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-warm-700 bg-warm-100 px-2 py-0.5 rounded">12:15 - 13:45</span>
                   <h4 class="font-bold text-sm text-slate-900">午餐推薦：古宇利蝦蝦飯 (KOURI SHRIMP) 或本部海景餐廳</h4>
@@ -584,7 +628,7 @@
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(4, 4)" title="定位地圖第 4 站" class="timeline-pin-ball bg-sky-600">4</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">14:00 - 15:45</span>
                   <h4 class="font-bold text-sm text-slate-900">【絕景海島】古宇利島跨海大橋 ➔ 古宇利海洋塔 (Kouri Ocean Tower)</h4>
@@ -593,7 +637,7 @@
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-rose-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(4, 5)" title="定位地圖第 5 站" class="timeline-pin-ball bg-sky-600">5</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">16:15 - 17:45</span>
                   <h4 class="font-bold text-sm text-rose-900">【壯麗健行 1】本部八重岳櫻花森林公園（初春櫻花祭山頂步道）</h4>
@@ -602,12 +646,12 @@
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-rose-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(4, 6)" title="定位地圖第 6 站" class="timeline-pin-ball bg-rose-600">6</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">18:15 - 20:15</span>
                   <h4 class="font-bold text-sm text-rose-900">【必吃和牛燒肉】燒肉本部牧場 本部總店 (Yakiniku MOTOBU FARM)</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1 leading-relaxed">八重岳下山車程僅約 15 分鐘！牧場直營正統本部牛認證名店，油脂香甜清爽、肉質細膩，提供高 CP 值的家庭拼盤套餐、香烤牛舌與白飯，全家大快朵頤，餐後悠閒開車返回 Onna Oceanview suites。</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">八重岳下山車程僅約 15 分鐘！牧場直營正統本部牛認證名店，油脂香甜清爽、肉質細膩，提供高 CP 值的家庭拼盤套餐、香烤牛舌與白飯，全家大快朵頤，餐後悠閒開車返回 <span onclick="focusMapStop(4, 7)" title="定位地圖第 7 站（返回恩納）" class="timeline-pin-inline bg-amber-600">7</span>Onna Oceanview suites。</p>
               </div>
             </div>
           </div>
@@ -621,18 +665,19 @@
               </a>
             </div>
 
-            <div class="relative pl-6 border-l-2 border-sky-200 space-y-5 my-4">
+            <div class="relative pl-8 border-l-2 border-sky-200 space-y-5 my-4">
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(5, 2)" title="定位地圖第 2 站" class="timeline-pin-ball bg-sky-600">2</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">09:00 - 11:00</span>
+                  <span onclick="focusMapStop(5, 1)" title="定位地圖第 1 站（恩納出發）" class="timeline-pin-inline bg-amber-600">1</span>
                   <h4 class="font-bold text-sm text-slate-900">名護自然動植物公園 (Neo Park Okinawa) 蒸氣火車巡遊與水鳥互動</h4>
                 </div>
                 <p class="text-xs text-slate-600 mt-1 leading-relaxed">從 Onna Oceanview suites 出發北上僅約 35 分鐘。搭乘全沖繩唯一的復古輕便蒸氣火車繞園穿梭，走進巨型無遮擋天網水鳥區親手餵食水鳥，零距離觸摸可愛水豚、小羊與天竺鼠，5 歲與 8 歲幼童玩得超盡興！</p>
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(5, 3)" title="定位地圖第 3 站" class="timeline-pin-ball bg-sky-600">3</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">11:10 - 12:25</span>
                   <h4 class="font-bold text-sm text-emerald-900">【新增親子大放電】21世紀之森公園 大型遊具 (21st Century Forest Park)</h4>
@@ -644,7 +689,7 @@
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-rose-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(5, 4)" title="定位地圖第 4 站" class="timeline-pin-ball bg-rose-600">4</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">12:40 - 13:55</span>
                   <h4 class="font-bold text-sm text-rose-900">【必吃名護沖繩麵】宮里そば 或 幸ちゃんそば（距公園僅 3~5 分鐘）</h4>
@@ -658,7 +703,7 @@
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-amber-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(5, 5)" title="定位地圖第 5 站" class="timeline-pin-ball bg-sky-600">5</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded">14:35 - 15:50</span>
                   <h4 class="font-bold text-sm text-slate-900">Sports Depo 具志川店 (Alpen Group) 戶外運動旗艦店採買</h4>
@@ -667,7 +712,7 @@
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(5, 6)" title="定位地圖第 6 站" class="timeline-pin-ball bg-rose-600">6</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">16:10 - 18:30</span>
                   <h4 class="font-bold text-sm text-slate-900">【旗艦商場放電與採買】永旺夢樂城 沖繩來客夢 (AEON MALL Okinawa Rycom)</h4>
@@ -676,13 +721,13 @@
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-rose-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(5, 6)" title="定位地圖第 6 站" class="timeline-pin-ball bg-rose-600">6</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">18:30 - 20:30</span>
                   <h4 class="font-bold text-sm text-rose-900">【商場自選晚餐】永旺夢樂城來客夢 美食聚落（免趕路放鬆享用）</h4>
                 </div>
                 <div class="mt-2 bg-rose-50/70 p-3 rounded-xl border border-rose-200 text-xs text-slate-700">
-                  <p><strong>逛街完就地享用晚餐！</strong>免去專程折返恩納趕場訂位的奔波。來客夢內建沖繩最豐富的餐飲專區：想吃燒肉可選館內<strong>「敘敘苑」</strong>或<strong>「牛角」</strong>，想吃日式可選手作迴轉壽司、和牛漢堡排、兒童最愛拉麵與多國料理美食街。用餐完畢後開車約 25 分鐘返回 Onna Oceanview suites 打包行李，省時又愜意！</p>
+                  <p><strong>逛街完就地享用晚餐！</strong>免去專程折返恩納趕場訂位的奔波。來客夢內建沖繩最豐富的餐飲專區：想吃燒肉可選館內<strong>「敘敘苑」</strong>或<strong>「牛角」</strong>，想吃日式可選手作迴轉壽司、和牛漢堡排、兒童最愛拉麵與多國料理美食街。用餐完畢後開車約 25 分鐘返回 <span onclick="focusMapStop(5, 7)" title="定位地圖第 7 站（返回恩納）" class="timeline-pin-inline bg-amber-600">7</span>Onna Oceanview suites 打包行李，省時又愜意！</p>
                 </div>
               </div>
             </div>
@@ -695,18 +740,19 @@
               <span class="bg-emerald-100 text-emerald-900 px-2.5 py-1 rounded-full font-bold">返台日（提前 2.5 小時安檢）</span>
             </div>
 
-            <div class="relative pl-6 border-l-2 border-sky-200 space-y-5 my-4">
+            <div class="relative pl-8 border-l-2 border-sky-200 space-y-5 my-4">
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(6, 2)" title="定位地圖第 2 站" class="timeline-pin-ball bg-sky-600">2</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">09:30 - 11:00</span>
+                  <span onclick="focusMapStop(6, 1)" title="定位地圖第 1 站（恩納退房）" class="timeline-pin-inline bg-amber-600">1</span>
                   <h4 class="font-bold text-sm text-slate-900">Onna Oceanview suites 悠閒退房 ➔ 萬座毛 (Cape Manzamo) 象鼻奇岩</h4>
                 </div>
                 <p class="text-xs text-slate-600 mt-1 leading-relaxed">在 <strong>Onna Oceanview suites</strong> 欣賞最後的晨光海景後退房上車。順路前往萬座毛，沿新木棧道欣賞標誌性象鼻斷崖與翡翠綠波濤。</p>
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-rose-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(6, 3)" title="定位地圖第 3 站" class="timeline-pin-ball bg-rose-600">3</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">11:30 - 13:00</span>
                   <h4 class="font-bold text-sm text-rose-900">【必吃產地食堂】うるま市民食堂 (Uruma Shimin Shokudo) 豐盛午餐</h4>
@@ -717,7 +763,7 @@
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-rose-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(6, 4)" title="定位地圖第 4 站" class="timeline-pin-ball bg-rose-600">4</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">13:30 - 14:30</span>
                   <h4 class="font-bold text-sm text-rose-900">【午後甜點外帶】港川外人住宅街 (Minatogawa Stateside Town) 水果塔與漫步</h4>
@@ -726,7 +772,7 @@
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(6, 5)" title="定位地圖第 5 站" class="timeline-pin-ball bg-sky-600">5</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">15:00 - 16:30</span>
                   <h4 class="font-bold text-sm text-slate-900">ASHIBINAA Outlet 暢貨中心（最後免稅血拼與整理行李）</h4>
@@ -735,7 +781,7 @@
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-rose-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(6, 6)" title="定位地圖第 6 站" class="timeline-pin-ball bg-amber-600">6</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">16:45 - 17:30</span>
                   <h4 class="font-bold text-sm text-rose-900">加油站加滿油 ➔ 門市順利歸還 2 台租車</h4>
@@ -744,7 +790,7 @@
               </div>
 
               <div class="relative">
-                <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white shadow"></div>
+                <button type="button" onclick="focusMapStop(6, 7)" title="定位地圖第 7 站" class="timeline-pin-ball bg-amber-600">7</button>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">17:45 - 20:25</span>
                   <h4 class="font-bold text-sm text-emerald-900">那霸機場國際線報到 ➔ 華航 CI123 平安返抵台灣</h4>
@@ -907,55 +953,80 @@
       </div>
     </section>
 
-    <section class="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-5 rounded-2xl shadow-md">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <section class="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-5 rounded-2xl shadow-md" id="checklistSection">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
         <div>
           <h2 class="text-lg font-bold flex items-center gap-2">
             <i class="fa-solid fa-clipboard-check text-sky-400"></i>
-            雙家庭車隊自駕與行前裝備關鍵清單 (Family Pre-Flight Checklist)
+            雙家庭車隊自駕與行前裝備互動檢查清單 (Family Pre-Flight Checklist)
           </h2>
-          <p class="text-xs text-slate-300">出發前最後自我審查，確保全體 8 位成員順暢無阻</p>
+          <p class="text-xs text-slate-300 mt-0.5">點擊核取方塊打勾追蹤準備進度，亦可自行新增或刪除項目（自動保存於本機瀏覽器）</p>
         </div>
-        <span class="text-xs px-3 py-1 bg-sky-500/20 text-sky-300 rounded-full border border-sky-400/30">
-          自駕必備雙證件：台灣駕照本體 + 日文譯本
-        </span>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs px-3 py-1 bg-sky-500/20 text-sky-300 rounded-full border border-sky-400/30">
+            自駕必備雙證件：台灣駕照本體 + 日文譯本
+          </span>
+          <button type="button" onclick="resetChecklist()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600 transition flex items-center gap-1">
+            <i class="fa-solid fa-rotate-left text-[10px]"></i> 重置預設
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mb-4 bg-slate-800/80 border border-slate-700 rounded-xl p-3">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-semibold text-slate-200"><i class="fa-solid fa-list-check text-emerald-400 mr-1.5"></i> 行前準備進度</span>
+          <span id="checklist-progress-text" class="font-bold text-sky-300">已完成 0 / 12 項 (0%)</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-700 rounded-full overflow-hidden">
+          <div id="checklist-progress-bar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Add New Custom Item Bar -->
+      <div class="mb-4 bg-slate-800/90 border border-sky-500/30 rounded-xl p-3">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <select id="checklist-category-select" aria-label="選擇清單分類"
+                  class="px-3 py-2 rounded-lg bg-slate-900 text-slate-100 border border-slate-600 text-xs font-semibold focus:outline-none focus:border-sky-400">
+            <option value="car">🚗 租車配置與行李廂算力</option>
+            <option value="gear">🥾 健行裝備與防風禦寒</option>
+            <option value="docs">💊 家庭常備藥品與手續</option>
+          </select>
+          <input id="checklist-new-input" type="text" maxlength="100"
+                 placeholder="輸入要新增的行前準備項目（如：兒童泳衣、行動電源、日幣現金）..."
+                 onkeydown="if (event.key === 'Enter') { event.preventDefault(); addChecklistItem(); }"
+                 class="flex-1 px-3 py-2 rounded-lg bg-slate-900 text-white placeholder-slate-400 border border-slate-600 text-xs focus:outline-none focus:border-sky-400" />
+          <button type="button" onclick="addChecklistItem()"
+                  class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+            <i class="fa-solid fa-plus"></i> 新增項目
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-1.5"><i class="fa-solid fa-hard-drive mr-1"></i>勾選狀態與自訂項目會自動儲存在目前瀏覽器（本機保存，重新整理不會遺失）。</p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
         <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
-          <h4 class="font-bold text-sky-300 text-sm mb-2 flex items-center gap-1.5">
-            <i class="fa-solid fa-car-side"></i> 租車配置與行李廂算力
+          <h4 class="font-bold text-sky-300 text-sm mb-2.5 flex items-center justify-between gap-1.5">
+            <span><i class="fa-solid fa-car-side mr-1"></i> 租車配置與行李廂算力</span>
+            <span id="checklist-count-car" class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-200 font-semibold">0/4</span>
           </h4>
-          <ul class="space-y-1.5 text-slate-300">
-            <li>• <strong>租車台數</strong>：2 台 1500cc（如 Toyota Sienta / Honda Freed）。</li>
-            <li>• <strong>每車乘坐</strong>：2 大 + 2 幼（5歲專用汽座、8歲增高墊）。</li>
-            <li>• <strong>每車行李容積</strong>：後座維持 2 排乘坐，後廂可放 28 吋大箱 × 2 + 20 吋登機箱 × 1 + 輕便傘車 × 1。</li>
-            <li>• <strong>安心保障</strong>：務必加保免責補償險 (CDW) + 營業損失賠償 (NOC Full Support)。</li>
-          </ul>
+          <ul id="checklist-list-car" class="space-y-2 text-slate-300"></ul>
         </div>
 
         <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
-          <h4 class="font-bold text-amber-300 text-sm mb-2 flex items-center gap-1.5">
-            <i class="fa-solid fa-person-hiking"></i> 健行裝備與防風禦寒
+          <h4 class="font-bold text-amber-300 text-sm mb-2.5 flex items-center justify-between gap-1.5">
+            <span><i class="fa-solid fa-person-hiking mr-1"></i> 健行裝備與防風禦寒</span>
+            <span id="checklist-count-gear" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 font-semibold">0/4</span>
           </h4>
-          <ul class="space-y-1.5 text-slate-300">
-            <li>• <strong>八重岳櫻花步道</strong>：山路健行與公園放電，全體成員請穿包覆性良好之運動球鞋。</li>
-            <li>• <strong>防風外套</strong>：海風極大，連帽防風抗水外套必備，勝過笨重羽絨衣。</li>
-            <li>• <strong>隨身保溫瓶</strong>：戶外景點補充溫水，避免幼童喉嚨乾冷。</li>
-            <li>• <strong>備用乾淨衣褲</strong>：名護動植物園及 21 世紀之森公園玩沙流汗後可立即於後車廂更換。</li>
-          </ul>
+          <ul id="checklist-list-gear" class="space-y-2 text-slate-300"></ul>
         </div>
 
         <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
-          <h4 class="font-bold text-rose-300 text-sm mb-2 flex items-center gap-1.5">
-            <i class="fa-solid fa-kit-medical"></i> 家庭常備藥品與手續
+          <h4 class="font-bold text-rose-300 text-sm mb-2.5 flex items-center justify-between gap-1.5">
+            <span><i class="fa-solid fa-kit-medical mr-1"></i> 家庭常備藥品與手續</span>
+            <span id="checklist-count-docs" class="text-[11px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-200 font-semibold">0/4</span>
           </h4>
-          <ul class="space-y-1.5 text-slate-300">
-            <li>• <strong>行前申辦</strong>：監理所辦理「台灣駕照之日文譯本」（出發日前檢查效期）。</li>
-            <li>• <strong>Visit Japan Web (VJW)</strong>：出發前 3 天為 8 位成員填妥入境與海關申報 QR Code。</li>
-            <li>• <strong>家庭常備藥</strong>：小兒退燒藥水、暈車藥（北部八重岳山路必備）、止瀉藥與防蚊液。</li>
-            <li>• <strong>退稅需知</strong>：各家護照請隨身保管，購物滿 5,000 日圓出示享 10% Tax-Free。</li>
-          </ul>
+          <ul id="checklist-list-docs" class="space-y-2 text-slate-300"></ul>
         </div>
       </div>
 
@@ -1038,7 +1109,8 @@
           { order: 3, name: "傑克牛排館 (Jack's Steak House)", lat: 26.2148, lng: 127.6713, cat: "food", time: "12:30", desc: "距飯店僅250m！步行3分鐘吃牛排" },
           { order: 4, name: "波上宮 & 波之上海灘", lat: 26.2206, lng: 127.6712, cat: "attraction", time: "14:00", desc: "懸崖神社祈福、海灘踏浪 (步行8分)" },
           { order: 5, name: "THE NEST那覇 (Check-in)", lat: 26.2126754, lng: 127.6723072, cat: "hotel", time: "15:15", desc: "15:00 辦理入住進房、梳洗充電", mapUrl: "https://maps.app.goo.gl/HmUJoUEHk9B6fwRP6?g_st=il" },
-          { order: 6, name: "うなぎ料理 彥 パレット店 (琉貿百貨 B1F)", lat: 26.2138694, lng: 127.6798136, cat: "food", time: "17:30", desc: "步行約9分或單軌1站，出門即國際通", mapUrl: "https://maps.app.goo.gl/fjvzf2JaSXq3dGBbA?g_st=il" }
+          { order: 6, name: "うなぎ料理 彥 パレット店 (琉貿百貨 B1F)", lat: 26.2138694, lng: 127.6798136, cat: "food", time: "17:30", desc: "步行約9分或單軌1站，出門即國際通", mapUrl: "https://maps.app.goo.gl/fjvzf2JaSXq3dGBbA?g_st=il" },
+          { order: 7, name: "國際通入口 (縣廳前散步)", lat: 26.2147, lng: 127.6818, cat: "attraction", time: "19:45", desc: "琉貿百貨出門即達！逛街買點心後返回 THE NEST那覇" }
         ]
       },
       2: {
@@ -1458,8 +1530,169 @@
       }
     }
 
+    // Helper: Focus map stop by day & order from left timeline pin balls
+    function focusMapStop(dayIndex, order) {
+      const routeData = dayRoutesData[dayIndex];
+      if (!routeData) return;
+      const stop = routeData.stops.find(s => s.order === order);
+      if (!stop) return;
+      focusMapNode(stop.lat, stop.lng, order);
+    }
+
+    // 5. Interactive Pre-Flight Checklist (localStorage persisted)
+    const CHECKLIST_STORAGE_KEY = 'okinawa_2027_checklist_v1';
+    const DEFAULT_CHECKLIST_ITEMS = [
+      { id: 'car-1', cat: 'car', label: '租車台數：', text: '2 台 1500cc（如 Toyota Sienta / Honda Freed）。', checked: false },
+      { id: 'car-2', cat: 'car', label: '每車乘坐：', text: '2 大 + 2 幼（5歲專用汽座、8歲增高墊）。', checked: false },
+      { id: 'car-3', cat: 'car', label: '每車行李容積：', text: '後座維持 2 排乘坐，後廂可放 28 吋大箱 × 2 + 20 吋登機箱 × 1 + 輕便傘車 × 1。', checked: false },
+      { id: 'car-4', cat: 'car', label: '安心保障：', text: '務必加保免責補償險 (CDW) + 營業損失賠償 (NOC Full Support)。', checked: false },
+      { id: 'gear-1', cat: 'gear', label: '八重岳櫻花步道：', text: '山路健行與公園放電，全體成員請穿包覆性良好之運動球鞋。', checked: false },
+      { id: 'gear-2', cat: 'gear', label: '防風外套：', text: '海風極大，連帽防風抗水外套必備，勝過笨重羽絨衣。', checked: false },
+      { id: 'gear-3', cat: 'gear', label: '隨身保溫瓶：', text: '戶外景點補充溫水，避免幼童喉嚨乾冷。', checked: false },
+      { id: 'gear-4', cat: 'gear', label: '備用乾淨衣褲：', text: '名護動植物園及 21 世紀之森公園玩沙流汗後可立即於後車廂更換。', checked: false },
+      { id: 'docs-1', cat: 'docs', label: '行前申辦：', text: '監理所辦理「台灣駕照之日文譯本」（出發日前檢查效期）。', checked: false },
+      { id: 'docs-2', cat: 'docs', label: 'Visit Japan Web (VJW)：', text: '出發前 3 天為 8 位成員填妥入境與海關申報 QR Code。', checked: false },
+      { id: 'docs-3', cat: 'docs', label: '家庭常備藥：', text: '小兒退燒藥水、暈車藥（北部八重岳山路必備）、止瀉藥與防蚊液。', checked: false },
+      { id: 'docs-4', cat: 'docs', label: '退稅需知：', text: '各家護照請隨身保管，購物滿 5,000 日圓出示享 10% Tax-Free。', checked: false }
+    ];
+    let checklistItems = [];
+
+    function loadChecklist() {
+      try {
+        const raw = localStorage.getItem(CHECKLIST_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return DEFAULT_CHECKLIST_ITEMS.map(item => ({ ...item }));
+    }
+
+    function saveChecklist() {
+      try {
+        localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(checklistItems));
+      } catch (e) {}
+    }
+
+    function renderChecklist() {
+      const cats = ['car', 'gear', 'docs'];
+      let totalDone = 0;
+      let totalAll = checklistItems.length;
+
+      cats.forEach(cat => {
+        const ul = document.getElementById(`checklist-list-${cat}`);
+        const countEl = document.getElementById(`checklist-count-${cat}`);
+        if (!ul) return;
+        ul.innerHTML = '';
+
+        const items = checklistItems.filter(i => i.cat === cat);
+        const done = items.filter(i => i.checked).length;
+        totalDone += done;
+        if (countEl) countEl.textContent = `${done}/${items.length}`;
+
+        if (items.length === 0) {
+          const empty = document.createElement('li');
+          empty.className = 'text-slate-500 italic text-[11px] py-1';
+          empty.textContent = '目前沒有項目，可從上方新增。';
+          ul.appendChild(empty);
+          return;
+        }
+
+        items.forEach(item => {
+          const li = document.createElement('li');
+          li.className = 'flex items-start gap-2 group py-0.5 rounded-lg hover:bg-slate-700/40 px-1.5 -mx-1.5 transition';
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = !!item.checked;
+          cb.id = `cb-${item.id}`;
+          cb.className = 'mt-0.5 w-4 h-4 accent-sky-400 cursor-pointer flex-shrink-0 rounded';
+          cb.addEventListener('change', () => toggleChecklistItem(item.id));
+
+          const labelEl = document.createElement('label');
+          labelEl.htmlFor = cb.id;
+          labelEl.className = `flex-1 cursor-pointer leading-relaxed break-words ${item.checked ? 'line-through text-slate-500' : 'text-slate-200'}`;
+          if (item.label) {
+            const strong = document.createElement('strong');
+            strong.textContent = item.label;
+            labelEl.appendChild(strong);
+          }
+          labelEl.appendChild(document.createTextNode(item.text));
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.title = '刪除此項目';
+          delBtn.setAttribute('aria-label', '刪除此項目');
+          delBtn.className = 'text-slate-500 hover:text-rose-400 px-1 text-sm leading-none flex-shrink-0 transition opacity-70 sm:opacity-0 sm:group-hover:opacity-100';
+          delBtn.textContent = '×';
+          delBtn.addEventListener('click', () => deleteChecklistItem(item.id));
+
+          li.appendChild(cb);
+          li.appendChild(labelEl);
+          li.appendChild(delBtn);
+          ul.appendChild(li);
+        });
+      });
+
+      const pct = totalAll > 0 ? Math.round((totalDone / totalAll) * 100) : 0;
+      const progressText = document.getElementById('checklist-progress-text');
+      const progressBar = document.getElementById('checklist-progress-bar');
+      if (progressText) progressText.textContent = `已完成 ${totalDone} / ${totalAll} 項 (${pct}%)`;
+      if (progressBar) progressBar.style.width = `${pct}%`;
+    }
+
+    function toggleChecklistItem(id) {
+      const target = checklistItems.find(i => i.id === id);
+      if (!target) return;
+      target.checked = !target.checked;
+      saveChecklist();
+      renderChecklist();
+    }
+
+    function addChecklistItem() {
+      const input = document.getElementById('checklist-new-input');
+      const select = document.getElementById('checklist-category-select');
+      if (!input || !select) return;
+      const text = input.value.trim();
+      if (!text) {
+        input.focus();
+        return;
+      }
+      const newItem = {
+        id: 'custom-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        cat: select.value || 'gear',
+        label: '',
+        text: text,
+        checked: false
+      };
+      checklistItems.push(newItem);
+      input.value = '';
+      saveChecklist();
+      renderChecklist();
+      input.focus();
+    }
+
+    function deleteChecklistItem(id) {
+      checklistItems = checklistItems.filter(i => i.id !== id);
+      saveChecklist();
+      renderChecklist();
+    }
+
+    function resetChecklist() {
+      if (!confirm('確定要重置為預設的 12 項行前檢查清單嗎？（自訂項目與勾選紀錄將清除）')) return;
+      checklistItems = DEFAULT_CHECKLIST_ITEMS.map(item => ({ ...item }));
+      saveChecklist();
+      renderChecklist();
+    }
+
+    function initChecklist() {
+      checklistItems = loadChecklist();
+      renderChecklist();
+    }
+
     window.onload = function() {
       initMap();
+      initChecklist();
       syncJmaLiveForecast();
       window.addEventListener('resize', () => {
         if (map) map.invalidateSize();
