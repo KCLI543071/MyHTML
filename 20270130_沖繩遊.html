@@ -79,8 +79,23 @@
     #map {
       width: 100%;
       height: 100%;
-      min-height: 480px;
+      min-height: 0;
       z-index: 1;
+    }
+    .map-fullscreen-active {
+      position: fixed !important;
+      inset: 12px !important;
+      z-index: 9999 !important;
+      height: auto !important;
+      border-radius: 1rem !important;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45) !important;
+    }
+    #map-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 9998;
     }
     #map-container {
       border-radius: 1rem;
@@ -130,10 +145,10 @@
   </style>
 </head>
 
-<body class="min-h-screen antialiased flex flex-col">
+<body class="min-h-screen antialiased flex flex-col overflow-x-hidden">
 
   <header class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200 shadow-sm transition-all">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap justify-between items-center gap-3">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap justify-between items-center gap-3">
       <div class="flex items-center space-x-3">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-600 to-cyan-400 flex items-center justify-center text-white shadow-md shadow-sky-500/20">
           <i class="fa-solid fa-compass text-lg"></i>
@@ -155,14 +170,20 @@
           <span class="text-slate-300">|</span>
           <span class="text-slate-600"><i class="fa-solid fa-train-subway text-sky-600 mr-1.5"></i>D1-D2 電車單軌 ➔ D3-D6 租車自駕</span>
         </div>
-        <button onclick="window.print()" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg shadow transition flex items-center gap-1.5 text-xs">
+        <button onclick="window.print()" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg shadow transition flex items-center gap-1.5 text-xs flex-shrink-0">
           <i class="fa-solid fa-print"></i> 列印/儲存
         </button>
+      </div>
+      <!-- Mobile-only compact trip summary strip -->
+      <div class="flex md:hidden w-full flex-wrap items-center gap-x-3 gap-y-1 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 text-[11px] text-slate-600">
+        <span><i class="fa-solid fa-users text-sky-600 mr-1"></i>8人（4大+4童：5/8/10/12歲）</span>
+        <span><i class="fa-solid fa-plane-departure text-sky-600 mr-1"></i>CI120/CI123</span>
+        <span><i class="fa-solid fa-train-subway text-sky-600 mr-1"></i>D1-D2單軌 ➔ D3-D6自駕</span>
       </div>
     </div>
   </header>
 
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-5 w-full">
+  <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mt-5 w-full">
     <div class="bg-gradient-to-r from-amber-50 via-rose-50 to-orange-50 border-l-4 border-rose-500 rounded-2xl p-4 sm:p-5 shadow-sm">
       <div class="flex items-start space-x-3.5">
         <div class="w-9 h-9 rounded-xl bg-rose-500 text-white flex items-center justify-center flex-shrink-0 mt-0.5 shadow">
@@ -177,17 +198,17 @@
             <div class="bg-white/80 p-3 rounded-xl border border-rose-200">
               <strong class="text-rose-900 block mb-1"><i class="fa-solid fa-train mr-1"></i> D1-D2 純電車零自駕壓力：</strong>
               那霸市區停車位每晚須額外付費、市區塞車且右駕適應期長。<strong>前兩天改搭單軌電車 (Yui Rail)</strong>，機場 11 分鐘直達旭橋站，步行 6~8 分鐘即達 <strong>THE NEST那覇</strong>（推行李亦可搭 2 台計程車約 3 分鐘、600 日圓/車），省下 2 車整整 2 天的租金與停車費！
-              <p class="text-xs text-slate-600 mt-1">💡 <strong>行李先遣策略</strong>：11:45 抵達 <strong>THE NEST那覇</strong> 先寄放 8 人大件行李，飯店距傑克牛排館僅 250m（步行 3 分鐘！），全員輕裝享用牛排與參拜波上宮。</p>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">💡 <strong>行李先遣策略</strong>：11:45 抵達 <strong>THE NEST那覇</strong> 先寄放 8 人大件行李，飯店距傑克牛排館僅 250m（步行 3 分鐘！），全員輕裝享用牛排與參拜波上宮。</p>
             </div>
             <div class="bg-white/80 p-3 rounded-xl border border-amber-200">
               <strong class="text-amber-900 block mb-1"><i class="fa-solid fa-water mr-1"></i> D3 小祿站寄放 ➔ DMM 水族館 ➔ 15:30 取車：</strong>
               09:00 自 <strong>THE NEST那覇</strong> 退房前往小祿站（步行 7 分至旭橋站搭單軌 6 分，或直接搭 2 台計程車約 7 分鐘/900 日圓直達 AEON 那霸店）。<strong>【行李寄放警訊】</strong>小祿站內特大置物櫃僅約 2~4 格，難以容納 8 人大行李箱。
-              <p class="text-xs text-slate-600 mt-1">💡 <strong>專家解法</strong>：走空橋直通 <strong>AEON 那霸店 (2F/1F)</strong> 寄放行李，站前分搭 2 台計程車（約 15 分鐘、2,000 日圓/車）直達 DMM 水族館，15:30 準時從小祿站搭接駁車取車北上！</p>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">💡 <strong>專家解法</strong>：走空橋直通 <strong>AEON 那霸店 (2F/1F)</strong> 寄放行李，站前分搭 2 台計程車（約 15 分鐘、2,000 日圓/車）直達 DMM 水族館，15:30 準時從小祿站搭接駁車取車北上！</p>
             </div>
             <div class="bg-white/80 p-3 rounded-xl border border-sky-200">
               <strong class="text-sky-900 block mb-1"><i class="fa-solid fa-route mr-1"></i> D6 恩納南下返台防塞卡點：</strong>
               後 3 晚入住 <strong>Onna Oceanview suites</strong>（恩納仲泊，附免費停車與廚房），<strong>Day 6 返台日是從恩納村南下直奔那霸</strong>。2/4 為小年夜返鄉潮，沖繩自動車道南下傍晚容易回堵。
-              <p class="text-xs text-slate-600 mt-1">💡 <strong>時間錨點</strong>：務必於 16:30 前完成南部行程抵達油站與還車門市，確保 17:55（起飛前 2.5 小時）抵達那霸機場安檢。</p>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">💡 <strong>時間錨點</strong>：務必於 16:30 前完成南部行程抵達油站與還車門市，確保 17:55（起飛前 2.5 小時）抵達那霸機場安檢。</p>
             </div>
           </div>
         </div>
@@ -195,7 +216,7 @@
     </div>
   </div>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full space-y-8 flex-1">
+  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full space-y-8 flex-1">
 
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <!-- Stamina Chart -->
@@ -215,7 +236,7 @@
         <div class="h-64 relative">
           <canvas id="staminaChart"></canvas>
         </div>
-        <div class="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
+        <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs">
           <div class="p-2 rounded-lg bg-sky-50 border border-sky-100">
             <span class="text-sky-600 block font-semibold">D1-D2 那霸單軌</span>
             <span class="font-bold text-slate-700">司機零駕駛 / 悠閒散步</span>
@@ -243,8 +264,11 @@
               🌸 日本最早櫻花祭
             </span>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left">
+          <p class="sm:hidden text-[11px] text-slate-400 mb-1 flex items-center gap-1">
+            <i class="fa-solid fa-arrows-left-right"></i> 左右滑動可檢視完整氣候與穿著建議
+          </p>
+          <div class="overflow-x-auto custom-scrollbar">
+            <table class="w-full min-w-[480px] text-xs text-left">
               <thead>
                 <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
                   <th class="py-2 px-2 font-semibold">日期/地區</th>
@@ -306,7 +330,7 @@
       <!-- Section Header & Day Tab Switchers -->
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-200">
         <div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-sky-100 text-sky-800">
               <i class="fa-solid fa-map-location-dot mr-1"></i> 動態地圖連動中
             </span>
@@ -319,23 +343,23 @@
         </div>
 
         <!-- Tab Navigation Buttons -->
-        <div class="flex flex-wrap gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200" id="dayTabContainer">
-          <button onclick="switchDay(1)" id="tab-btn-1" class="tab-btn active px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white text-sky-700 shadow-sm">
+        <div class="flex flex-nowrap overflow-x-auto custom-scrollbar sm:flex-wrap gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200" id="dayTabContainer">
+          <button onclick="switchDay(1)" id="tab-btn-1" class="tab-btn active whitespace-nowrap flex-shrink-0 min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white text-sky-700 shadow-sm">
             D1 (1/30 六)
           </button>
-          <button onclick="switchDay(2)" id="tab-btn-2" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
+          <button onclick="switchDay(2)" id="tab-btn-2" class="tab-btn whitespace-nowrap flex-shrink-0 min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
             D2 (1/31 日)
           </button>
-          <button onclick="switchDay(3)" id="tab-btn-3" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
+          <button onclick="switchDay(3)" id="tab-btn-3" class="tab-btn whitespace-nowrap flex-shrink-0 min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
             D3 (2/01 一)
           </button>
-          <button onclick="switchDay(4)" id="tab-btn-4" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
+          <button onclick="switchDay(4)" id="tab-btn-4" class="tab-btn whitespace-nowrap flex-shrink-0 min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
             D4 (2/02 二)
           </button>
-          <button onclick="switchDay(5)" id="tab-btn-5" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
+          <button onclick="switchDay(5)" id="tab-btn-5" class="tab-btn whitespace-nowrap flex-shrink-0 min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
             D5 (2/03 三)
           </button>
-          <button onclick="switchDay(6)" id="tab-btn-6" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
+          <button onclick="switchDay(6)" id="tab-btn-6" class="tab-btn whitespace-nowrap flex-shrink-0 min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
             D6 (2/04 四)
           </button>
         </div>
@@ -343,8 +367,8 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        <!-- Left: Daily Timeline Details (lg:col-span-7) -->
-        <div class="lg:col-span-7 space-y-4">
+        <!-- Left: Daily Timeline Details (lg:col-span-5) -->
+        <div class="lg:col-span-5 space-y-4">
 
           <!-- Tab Content 1: Day 1 -->
           <div id="day-content-1" class="day-panel space-y-4">
@@ -358,53 +382,53 @@
             <div class="relative pl-6 border-l-2 border-sky-200 space-y-5 my-4">
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">08:10 - 10:50</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">08:10 - 10:50</span>
                   <h4 class="font-bold text-sm text-slate-900">CI120 班機啟航抵達沖繩那霸機場 (OKA)</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1">出境查驗與提領行李（約 45 分鐘）。出海關後搭乘手扶梯前往國內線 2F 單軌電車乘車處。全員購買單軌一日券或感應交通 IC 卡，搭車直奔「旭橋站」（僅 11 分鐘車程，免去租車排隊手續）。</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">出境查驗與提領行李（約 45 分鐘）。出海關後搭乘手扶梯前往國內線 2F 單軌電車乘車處。全員購買單軌一日券或感應交通 IC 卡，搭車直奔「旭橋站」（僅 11 分鐘車程，免去租車排隊手續）。</p>
               </div>
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">11:45 - 12:15</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">11:45 - 12:15</span>
                   <h4 class="font-bold text-sm text-slate-900">旭橋站抵達 ➔ THE NEST那覇 (THE NEST Naha) 先遣寄放行李</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1">從旭橋站平坦步行約 6~8 分鐘抵達 <strong>THE NEST那覇</strong>（那霸市西 1-6-1；若 8 人推大行李箱亦可直接搭 2 台計程車約 3 分鐘、跳表約 600 日圓/車）。5 星級親子友善飯店，設有室外泳池、按摩浴缸、健身中心與餐廳（附付費停車場）。先於櫃檯辦理寄放大件行李與推車，全員輕裝出發！</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">從旭橋站平坦步行約 6~8 分鐘抵達 <strong>THE NEST那覇</strong>（那霸市西 1-6-1；若 8 人推大行李箱亦可直接搭 2 台計程車約 3 分鐘、跳表約 600 日圓/車）。5 星級親子友善飯店，設有室外泳池、按摩浴缸、健身中心與餐廳（附付費停車場）。先於櫃檯辦理寄放大件行李與推車，全員輕裝出發！</p>
               </div>
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-rose-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">12:30 - 13:45</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">12:30 - 13:45</span>
                   <h4 class="font-bold text-sm text-rose-900">【必吃名店】傑克牛排館 (Jack's Steak House) 復古鐵板牛排午餐</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1"><strong>地利絕佳！</strong>從 THE NEST那覇 散步<strong>僅 250 公尺（約 3 分鐘）</strong>即達！創立於 1953 年的沖繩傳奇名店。招牌 Tenderloin 嫩里肌牛排肉質極為軟嫩多汁，搭配特製蘑菇濃湯、脆皮沙拉與白飯，小孩狂讚連連。門口紅綠燈若為黃燈代表小排隊，約 15~20 分鐘即可入座。</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed"><strong>地利絕佳！</strong>從 THE NEST那覇 散步<strong>僅 250 公尺（約 3 分鐘）</strong>即達！創立於 1953 年的沖繩傳奇名店。招牌 Tenderloin 嫩里肌牛排肉質極為軟嫩多汁，搭配特製蘑菇濃湯、脆皮沙拉與白飯，小孩狂讚連連。門口紅綠燈若為黃燈代表小排隊，約 15~20 分鐘即可入座。</p>
               </div>
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">14:00 - 15:00</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">14:00 - 15:00</span>
                   <h4 class="font-bold text-sm text-slate-900">波上宮 (Naminoue Shrine) 斷崖神社參拜 ➔ 波之上海灘踏浪</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1">從傑克牛排步行約 8 分鐘（700m）抵達沖繩第一神社。座落於臨海懸崖之上，全員淨手祈福、求取學業交通御守與開運紅瓦獅子。參拜後帶孩子走至下方的波之上海灘踩踩溫暖細沙，初探沖繩蔚藍東海。</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">從傑克牛排步行約 8 分鐘（700m）抵達沖繩第一神社。座落於臨海懸崖之上，全員淨手祈福、求取學業交通御守與開運紅瓦獅子。參拜後帶孩子走至下方的波之上海灘踩踩溫暖細沙，初探沖繩蔚藍東海。</p>
               </div>
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">15:15 - 17:00</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">15:15 - 17:00</span>
                   <h4 class="font-bold text-sm text-slate-900">15:00 準時 Check-in 入住 THE NEST那覇 ➔ 梳洗整頓小憩</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1">從波上宮步行約 11 分鐘（或長輩小孩分乘 2 台計程車跳表約 600 日圓）返回 <strong>THE NEST那覇</strong>。辦理正式入住（Check-in 15:00 / Check-out 11:00），讓 5 歲與 8 歲幼童在房間喝水充電、脫鞋放鬆休息 1 小時。</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">從波上宮步行約 11 分鐘（或長輩小孩分乘 2 台計程車跳表約 600 日圓）返回 <strong>THE NEST那覇</strong>。辦理正式入住（Check-in 15:00 / Check-out 11:00），讓 5 歲與 8 歲幼童在房間喝水充電、脫鞋放鬆休息 1 小時。</p>
               </div>
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-rose-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">17:30 - 19:30</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">17:30 - 19:30</span>
                   <h4 class="font-bold text-sm text-rose-900">【必吃鰻魚名店】うなぎ料理 彥 パレット店 (琉貿百貨 B1F)</h4>
                 </div>
                 <div class="mt-2 bg-rose-50/70 p-3 rounded-xl border border-rose-200 text-xs text-slate-700 space-y-1.5">
@@ -415,11 +439,11 @@
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-slate-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-slate-700 bg-slate-200 px-2 py-0.5 rounded">19:45 - 21:00</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-slate-700 bg-slate-200 px-2 py-0.5 rounded">19:45 - 21:00</span>
                   <h4 class="font-bold text-sm text-slate-800">出百貨即達國際通入口（縣廳前）散步消食 ➔ 採買點心返房</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1"><strong>彥 パレット店就位在國際通起點旁！</strong>餐後下樓順逛國際通採買沖繩黑糖、藥妝與水果冰棒，再步行約 9 分鐘（或從縣廳前搭 1 站回旭橋）返回 THE NEST那覇，首日零自駕疲勞，安穩入眠！</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed"><strong>彥 パレット店就位在國際通起點旁！</strong>餐後下樓順逛國際通採買沖繩黑糖、藥妝與水果冰棒，再步行約 9 分鐘（或從縣廳前搭 1 站回旭橋）返回 THE NEST那覇，首日零自駕疲勞，安穩入眠！</p>
               </div>
             </div>
           </div>
@@ -436,26 +460,26 @@
             <div class="relative pl-6 border-l-2 border-sky-200 space-y-5 my-4">
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">09:15 - 11:15</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">09:15 - 11:15</span>
                   <h4 class="font-bold text-sm text-slate-900">THE NEST那覇 ➔ 單軌旭橋站 ➔ 首里站 ➔ 首里城公園（守禮門、歡會門與透明復原工坊）</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1">從 THE NEST那覇 步行約 6~8 分鐘至旭橋站，搭單軌直達終點「首里站」，經平坦綠蔭步道抵達首里城。參觀守禮門、歡會門，並在正殿復原透明工房近距離觀摩日本國寶級工匠傳統榫接技藝。10 歲與 12 歲的孩子能深度理解琉球王國歷史，幼童也能在開闊城垣廣場輕鬆漫步。</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">從 THE NEST那覇 步行約 6~8 分鐘至旭橋站，搭單軌直達終點「首里站」，經平坦綠蔭步道抵達首里城。參觀守禮門、歡會門，並在正殿復原透明工房近距離觀摩日本國寶級工匠傳統榫接技藝。10 歲與 12 歲的孩子能深度理解琉球王國歷史，幼童也能在開闊城垣廣場輕鬆漫步。</p>
               </div>
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-amber-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded">11:15 - 12:00</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded">11:15 - 12:00</span>
                   <h4 class="font-bold text-sm text-slate-900">西來院 達磨寺 (Sairaiin Daruma Temple) & 首里赤田町下町漫步</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1">從首里城沿著古風紅瓦巷弄散步僅約 500 公尺（6 分鐘）即達達磨寺。全寺充滿了各式生動可愛的紅色達摩雕像、迷你千本鳥居與許願石。孩童能抽取開運達摩御神籤、挑選小書包學業御守，參拜兔、狗、豬生肖守護神，氣氛莊嚴又討喜！</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">從首里城沿著古風紅瓦巷弄散步僅約 500 公尺（6 分鐘）即達達磨寺。全寺充滿了各式生動可愛的紅色達摩雕像、迷你千本鳥居與許願石。孩童能抽取開運達摩御神籤、挑選小書包學業御守，參拜兔、狗、豬生肖守護神，氣氛莊嚴又討喜！</p>
               </div>
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-rose-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">12:15 - 13:45</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">12:15 - 13:45</span>
                   <h4 class="font-bold text-sm text-rose-900">【必吃名店】首里茶房 美里御殿 (美里うどぅん) 百年古民家午餐</h4>
                 </div>
                 <div class="mt-2 bg-rose-50/70 p-3 rounded-xl border border-rose-200 text-xs text-slate-700">
@@ -465,17 +489,17 @@
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">14:00 - 17:00</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">14:00 - 17:00</span>
                   <h4 class="font-bold text-sm text-emerald-900">【放電大爆發】浦添大公園 (Urasoedai Park) 90公尺滾輪溜滑梯</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1">從首里餐後直接分乘 <strong>2 台計程車（跳表僅約 1,300~1,500 日圓/車，車程約 12 分鐘）</strong>，免去公車轉乘與推車爬坡辛勞！直達浦添大公園 B 區長達 90 公尺的綠色滾輪溜滑梯與 C 區大型遊具樹屋城堡。4 位孩子（5、8、10、12 歲）在此奔跑溜滑，盡情放電 3 小時！大人可於展望台涼亭休息遠眺浦添市景。</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">從首里餐後直接分乘 <strong>2 台計程車（跳表僅約 1,300~1,500 日圓/車，車程約 12 分鐘）</strong>，免去公車轉乘與推車爬坡辛勞！直達浦添大公園 B 區長達 90 公尺的綠色滾輪溜滑梯與 C 區大型遊具樹屋城堡。4 位孩子（5、8、10、12 歲）在此奔跑溜滑，盡情放電 3 小時！大人可於展望台涼亭休息遠眺浦添市景。</p>
               </div>
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-rose-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">17:30 - 20:00</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">17:30 - 20:00</span>
                   <h4 class="font-bold text-sm text-rose-900">【必吃頂級和牛盛宴】琉球之牛 那霸國際通店 (Ryukyu No Ushi)</h4>
                 </div>
                 <div class="mt-2 bg-rose-50/70 p-3 rounded-xl border border-rose-200 text-xs text-slate-700">
@@ -498,65 +522,65 @@
             <div class="relative pl-6 border-l-2 border-sky-200 space-y-5 my-4">
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">09:00 - 09:30</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">09:00 - 09:30</span>
                   <h4 class="font-bold text-sm text-slate-900">09:00 THE NEST那覇 退房 ➔ 前往小祿站 AEON 那霸店寄放大件行李</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1">辦理退房（飯店表定 11:00 前退房，09:00 提早出發），全員可從飯店步行約 7 分鐘至旭橋站搭乘單軌（3 站約 6 分鐘）抵達<strong>小祿站</strong>走天橋直通 <strong>AEON 那霸店 (2F)</strong>；<strong>更省力選擇</strong>：攜帶大行李箱可直接分搭 2 台計程車自飯店門口直達 AEON 那霸店（僅約 7 分鐘、跳表約 900 日圓/車），一次免除上下月台搬運行李的負擔。</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">辦理退房（飯店表定 11:00 前退房，09:00 提早出發），全員可從飯店步行約 7 分鐘至旭橋站搭乘單軌（3 站約 6 分鐘）抵達<strong>小祿站</strong>走天橋直通 <strong>AEON 那霸店 (2F)</strong>；<strong>更省力選擇</strong>：攜帶大行李箱可直接分搭 2 台計程車自飯店門口直達 AEON 那霸店（僅約 7 分鐘、跳表約 900 日圓/車），一次免除上下月台搬運行李的負擔。</p>
               </div>
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">09:30 - 10:00</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">09:30 - 10:00</span>
                   <h4 class="font-bold text-sm text-slate-900">小祿站前分搭 2 台計程車 ➔ 直達 DMM Kariyushi 水族館 (iias 沖繩豐崎)</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1">在小祿站排班計程車處分搭 2 台車（每車 2 大 2 幼，車資單趟約 1,800~2,200 日圓/車，車程約 15 分鐘），直接送抵豐見城市的美麗純白商場「iias 沖繩豐崎」大門，快捷省心。</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">在小祿站排班計程車處分搭 2 台車（每車 2 大 2 幼，車資單趟約 1,800~2,200 日圓/車，車程約 15 分鐘），直接送抵豐見城市的美麗純白商場「iias 沖繩豐崎」大門，快捷省心。</p>
               </div>
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">10:00 - 14:15</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">10:00 - 14:15</span>
                   <h4 class="font-bold text-sm text-slate-900">【新世代沉浸體驗】DMM 漫 dive 水族館 (DMM Kariyushi Aquarium) & 商場午餐</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1">結合聲光數位影像與真實水生動物！腳踩透明強化玻璃俯瞰腳底游過的鯊魚與巨型熱帶魚（孩子最驚喜體驗）、零距離觀察走動的樹獺、大嘴鳥、企鵝與觸摸鯊魚/海星池。水族館遊玩約 2~2.5 小時，午後於 iias 商場美食街（備有 A&W 漢堡、沖繩料理、拉麵與海景露台）輕鬆享用午餐與採買小點心。</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">結合聲光數位影像與真實水生動物！腳踩透明強化玻璃俯瞰腳底游過的鯊魚與巨型熱帶魚（孩子最驚喜體驗）、零距離觀察走動的樹獺、大嘴鳥、企鵝與觸摸鯊魚/海星池。水族館遊玩約 2~2.5 小時，午後於 iias 商場美食街（備有 A&W 漢堡、沖繩料理、拉麵與海景露台）輕鬆享用午餐與採買小點心。</p>
               </div>
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">14:30 - 15:15</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">14:30 - 15:15</span>
                   <h4 class="font-bold text-sm text-slate-900">商場門口搭計程車返回小祿站 ➔ 取出寄放行李整裝</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1">自 iias 商場搭乘 2 台計程車原路返回小祿站（約 15 分鐘）。於 AEON 那霸店領取早上寄放的大件行李與隨身外套，在 2F 休息區買瓶飲料稍作等待。</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">自 iias 商場搭乘 2 台計程車原路返回小祿站（約 15 分鐘）。於 AEON 那霸店領取早上寄放的大件行李與隨身外套，在 2F 休息區買瓶飲料稍作等待。</p>
               </div>
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-amber-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded">15:30 - 16:30</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded">15:30 - 16:30</span>
                   <h4 class="font-bold text-sm text-slate-900">15:30 小祿站搭乘租車行專屬接駁車 ➔ 門市完成取 2 台車手續</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1">全員依約定於 15:30 在小祿站接駁候車點登上租車行接駁巴士，約 10 分鐘抵達租車營業所。兩位爸爸快速辦理證件核對、檢查車輛外觀、安裝 2 組兒童汽座/增高墊並載入 8 人大行李，2 台 Sienta/Freed 正式起駕出發！</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">全員依約定於 15:30 在小祿站接駁候車點登上租車行接駁巴士，約 10 分鐘抵達租車營業所。兩位爸爸快速辦理證件核對、檢查車輛外觀、安裝 2 組兒童汽座/增高墊並載入 8 人大行李，2 台 Sienta/Freed 正式起駕出發！</p>
               </div>
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-rose-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">17:15 - 19:15</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">17:15 - 19:15</span>
                   <h4 class="font-bold text-sm text-rose-900">【必吃迴轉壽司】美國村 迴轉壽司市場 (Gourmet Sushi Mihama)</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1">取車後沿國道 58 號順向北上直奔北谷町美濱美國村（車程約 40 分鐘）。抵達排隊名店「迴轉壽司市場」，當日新鮮直送的炙燒鮪魚大腹、甜蝦、炸蝦手捲、茶碗蒸深受孩子熱愛。餐後可漫步於美國村洋風燈飾與海濱步道。</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">取車後沿國道 58 號順向北上直奔北谷町美濱美國村（車程約 40 分鐘）。抵達排隊名店「迴轉壽司市場」，當日新鮮直送的炙燒鮪魚大腹、甜蝦、炸蝦手捲、茶碗蒸深受孩子熱愛。餐後可漫步於美國村洋風燈飾與海濱步道。</p>
               </div>
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">19:45 - 20:30</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">19:45 - 20:30</span>
                   <h4 class="font-bold text-sm text-slate-900">入住 Onna Oceanview suites（恩納海景套房）</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1">自美國村繼續往北沿 58 號公路自駕約 35 分鐘抵達恩納仲泊。順利入住 <strong>Onna Oceanview suites</strong>（恩納村仲泊，Check-in 15:00），享<strong>免費停車場（可停雙車）</strong>、<strong>房內完整廚房</strong>與親子友善寬敞公寓空間，輕鬆整理戰利品，準備迎接次日北部水族館與櫻花健行！</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">自美國村繼續往北沿 58 號公路自駕約 35 分鐘抵達恩納仲泊。順利入住 <strong>Onna Oceanview suites</strong>（恩納村仲泊，Check-in 15:00），享<strong>免費停車場（可停雙車）</strong>、<strong>房內完整廚房</strong>與親子友善寬敞公寓空間，輕鬆整理戰利品，準備迎接次日北部水族館與櫻花健行！</p>
               </div>
             </div>
           </div>
@@ -573,17 +597,17 @@
             <div class="relative pl-6 border-l-2 border-sky-200 space-y-5 my-4">
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">08:45 - 12:00</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">08:45 - 12:00</span>
                   <h4 class="font-bold text-sm text-slate-900">沖繩美麗海水族館 (Okinawa Churaumi Aquarium)</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1">早鳥入館人潮最舒適！駐足於黑潮之海大水槽前欣賞巨型鯨鯊與蝠魟群游、觀看 10:30 戶外海豚劇場、觸摸海星海參，孩童在深海展區大開眼界。</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">早鳥入館人潮最舒適！駐足於黑潮之海大水槽前欣賞巨型鯨鯊與蝠魟群游、觀看 10:30 戶外海豚劇場、觸摸海星海參，孩童在深海展區大開眼界。</p>
               </div>
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-warm-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-warm-700 bg-warm-100 px-2 py-0.5 rounded">12:15 - 13:45</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-warm-700 bg-warm-100 px-2 py-0.5 rounded">12:15 - 13:45</span>
                   <h4 class="font-bold text-sm text-slate-900">午餐推薦：古宇利蝦蝦飯 (KOURI SHRIMP) 或本部海景餐廳</h4>
                 </div>
                 <div class="mt-2 bg-amber-50/80 p-2.5 rounded-xl border border-amber-200 text-xs text-slate-700">
@@ -594,29 +618,29 @@
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">14:00 - 15:45</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">14:00 - 15:45</span>
                   <h4 class="font-bold text-sm text-slate-900">【絕景海島】古宇利島跨海大橋 ➔ 古宇利海洋塔 (Kouri Ocean Tower)</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1">雙車駛過長達 1,960 公尺宛如在海上飛馳的古宇利大橋。午後順光海景最為蔚藍！搭乘全自動高爾夫球車穿越亞熱帶花園登上古宇利海洋塔，俯瞰 360 度「古宇利藍」絕美全景、敲響幸福鐘與全家大合照。</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">雙車駛過長達 1,960 公尺宛如在海上飛馳的古宇利大橋。午後順光海景最為蔚藍！搭乘全自動高爾夫球車穿越亞熱帶花園登上古宇利海洋塔，俯瞰 360 度「古宇利藍」絕美全景、敲響幸福鐘與全家大合照。</p>
               </div>
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-rose-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">16:15 - 17:45</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">16:15 - 17:45</span>
                   <h4 class="font-bold text-sm text-rose-900">【壯麗健行 1】本部八重岳櫻花森林公園（初春櫻花祭山頂步道）</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1">午後開車穿梭於 7,000 株粉紅寒緋櫻隧道登上八重岳山頂。步道平坦好走（全長約 1.5~2 公里），兩側櫻花盛開，並能遠眺東海與伊江島城山，景色開闊壯麗，5~12 歲兒童全程無障礙奔馳。</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">午後開車穿梭於 7,000 株粉紅寒緋櫻隧道登上八重岳山頂。步道平坦好走（全長約 1.5~2 公里），兩側櫻花盛開，並能遠眺東海與伊江島城山，景色開闊壯麗，5~12 歲兒童全程無障礙奔馳。</p>
               </div>
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-rose-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">18:15 - 20:15</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">18:15 - 20:15</span>
                   <h4 class="font-bold text-sm text-rose-900">【必吃和牛燒肉】燒肉本部牧場 本部總店 (Yakiniku MOTOBU FARM)</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1">八重岳下山車程僅約 15 分鐘！牧場直營正統本部牛認證名店，油脂香甜清爽、肉質細膩，提供高 CP 值的家庭拼盤套餐、香烤牛舌與白飯，全家大快朵頤，餐後悠閒開車返回 Onna Oceanview suites。</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">八重岳下山車程僅約 15 分鐘！牧場直營正統本部牛認證名店，油脂香甜清爽、肉質細膩，提供高 CP 值的家庭拼盤套餐、香烤牛舌與白飯，全家大快朵頤，餐後悠閒開車返回 Onna Oceanview suites。</p>
               </div>
             </div>
           </div>
@@ -624,7 +648,7 @@
           <!-- Tab Content 5: Day 5 -->
           <div id="day-content-5" class="day-panel space-y-4 hidden">
             <div class="bg-sky-50 border border-sky-100 p-3.5 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span class="font-bold text-sky-900 text-sm"><i class="fa-solid fa-feather mr-1"></i> Day 5：名護動植物園 ➔ 【新增】21世紀之森公園 大型遊具 ➔ 名護在地午餐（週三避開公休）➔ Sports Depo 具志川旗艦店 ➔ 永旺夢樂城來客夢（採買＆晚餐）</span>
+              <span class="font-bold text-sky-900 text-sm"><i class="fa-solid fa-feather mr-1"></i> Day 5：名護動植物園 ➔ 【新增】21世紀之森公園 大型遊具 ➔ うるま市民食堂(位置確認/⚠️週三休) ➔ Sports Depo ➔ 永旺夢樂城來客夢（採買＆晚餐）</span>
               <a href="https://maps.app.goo.gl/cz2BajhkYJ5h6rq26?g_st=il" target="_blank" class="bg-sky-200/70 hover:bg-sky-200 text-sky-900 px-2.5 py-1 rounded-full font-medium transition inline-flex items-center gap-1">
                 <i class="fa-solid fa-location-dot"></i> 宿：Onna Oceanview suites (恩納海景套房)
               </a>
@@ -633,17 +657,17 @@
             <div class="relative pl-6 border-l-2 border-sky-200 space-y-5 my-4">
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">09:00 - 11:00</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">09:00 - 11:00</span>
                   <h4 class="font-bold text-sm text-slate-900">名護自然動植物公園 (Neo Park Okinawa) 蒸氣火車巡遊與水鳥互動</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1">從 Onna Oceanview suites 出發北上僅約 35 分鐘。搭乘全沖繩唯一的復古輕便蒸氣火車繞園穿梭，走進巨型無遮擋天網水鳥區親手餵食水鳥，零距離觸摸可愛水豚、小羊與天竺鼠，5 歲與 8 歲幼童玩得超盡興！</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">從 Onna Oceanview suites 出發北上僅約 35 分鐘。搭乘全沖繩唯一的復古輕便蒸氣火車繞園穿梭，走進巨型無遮擋天網水鳥區親手餵食水鳥，零距離觸摸可愛水豚、小羊與天竺鼠，5 歲與 8 歲幼童玩得超盡興！</p>
               </div>
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">11:10 - 12:25</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">11:10 - 12:25</span>
                   <h4 class="font-bold text-sm text-emerald-900">【新增親子大放電】21世紀之森公園 大型遊具 (21st Century Forest Park)</h4>
                 </div>
                 <div class="mt-2 bg-emerald-50/70 p-3 rounded-xl border border-emerald-200 text-xs text-slate-700 space-y-1">
@@ -654,11 +678,12 @@
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-rose-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">12:40 - 13:55</span>
-                  <h4 class="font-bold text-sm text-rose-900">【午餐＆公休預警】名護在地名店午餐（原定 うるま市民食堂 週三公休！）</h4>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">12:40 - 13:55</span>
+                  <h4 class="font-bold text-sm text-rose-900">【午餐＆位置保留】うるま市民食堂（⚠️週三公休）／名護替代方案</h4>
                 </div>
-                <div class="mt-2 bg-rose-50/70 p-3 rounded-xl border border-rose-200 text-xs text-slate-700 space-y-1.5">
+                <div class="mt-2 bg-rose-50/70 p-3 rounded-xl border border-rose-200 text-xs text-slate-700 space-y-1.5 leading-relaxed">
+                  <p>📍 <strong>已保留地圖定位卡片</strong>：右側 Day 5 第 4 站已保留 <strong>「うるま市民食堂 (うるマルシェ旁)」</strong> 定位卡，就在 Sports Depo 具志川店正對面，可直接點選「定位／導航」確認相對位置。</p>
                   <p>⚠️ <strong>重要公休提醒</strong>：<strong>「うるま市民食堂」每週三固定公休</strong>，而 Day 5（2/03）正好是<strong>星期三</strong>！</p>
                   <p><strong>方案 A（維持現排）</strong>：直接於 21 世紀之森公園旁用餐（車程 3~5 分鐘）——推薦老字號 <strong>「宮里そば」</strong>（招牌名護沖繩麵＋兒童最愛咖哩飯）或溫馨的 <strong>「幸っちゃんそば」</strong>（塌塌米座位、伊平屋島海藻麵、兒童麵與兒童餐椅）。</p>
                   <p class="text-[11px] text-slate-600">💡 <strong>方案 B（想吃うるま市民食堂）</strong>：可將 <strong>Day 4（週二）與 Day 5（週三）整體對調</strong>，週二造訪「うるま市民食堂」（平日 11:00–16:00 營業，L.O. 15:30），即可順利品嚐產銷市場旁的阿古豬排定食！</p>
@@ -667,26 +692,26 @@
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-amber-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded">14:35 - 15:50</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded">14:15 - 15:45</span>
                   <h4 class="font-bold text-sm text-slate-900">Sports Depo 具志川店 (Alpen Group) 戶外運動旗艦店採買</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1">名護餐後沿沖繩自動車道南下約 40 分鐘抵達宇流麻。大型戶外運動用品旗艦店，匯集露營生活用品、Nike/Adidas/New Balance 球鞋童鞋、各大戶外品牌機能防風外套與運動服飾，採買超方便且支援免稅退稅。</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">就在「うるま市民食堂」正對面！自名護沿沖繩自動車道南下約 40 分鐘抵達宇流麻。大型戶外運動用品旗艦店，匯集露營生活用品、Nike/Adidas/New Balance 球鞋童鞋、各大戶外品牌機能防風外套與運動服飾，採買超方便且支援免稅退稅。</p>
               </div>
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">16:10 - 18:30</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">16:10 - 18:30</span>
                   <h4 class="font-bold text-sm text-slate-900">【旗艦商場放電與採買】永旺夢樂城 沖繩來客夢 (AEON MALL Okinawa Rycom)</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1">從 Sports Depo 具志川店開車<strong>僅需 15 分鐘</strong>順路抵達！1 樓挑高設有能觀賞近萬條熱帶魚的巨型「來客夢大水族箱 (Rycom Aquarium)」，孩子看得目不轉睛；更擁有沖繩最大的 Pokémon Center 寶可夢專賣店、玩具反斗城、Bic Camera 與童裝齊備，全家人在室內恆溫空間輕鬆逛街採買。</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">從 Sports Depo 具志川店開車<strong>僅需 15 分鐘</strong>順路抵達！1 樓挑高設有能觀賞近萬條熱帶魚的巨型「來客夢大水族箱 (Rycom Aquarium)」，孩子看得目不轉睛；更擁有沖繩最大的 Pokémon Center 寶可夢專賣店、玩具反斗城、Bic Camera 與童裝齊備，全家人在室內恆溫空間輕鬆逛街採買。</p>
               </div>
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-rose-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">18:30 - 20:30</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">18:30 - 20:30</span>
                   <h4 class="font-bold text-sm text-rose-900">【商場自選晚餐】永旺夢樂城來客夢 美食聚落（免趕路放鬆享用）</h4>
                 </div>
                 <div class="mt-2 bg-rose-50/70 p-3 rounded-xl border border-rose-200 text-xs text-slate-700">
@@ -706,55 +731,55 @@
             <div class="relative pl-6 border-l-2 border-sky-200 space-y-5 my-4">
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">09:30 - 11:00</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">09:30 - 11:00</span>
                   <h4 class="font-bold text-sm text-slate-900">Onna Oceanview suites 悠閒退房 ➔ 萬座毛 (Cape Manzamo) 象鼻奇岩</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1">在 <strong>Onna Oceanview suites</strong> 欣賞最後的晨光海景後退房上車。順路前往萬座毛，沿新木棧道欣賞標誌性象鼻斷崖與翡翠綠波濤。</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">在 <strong>Onna Oceanview suites</strong> 欣賞最後的晨光海景後退房上車。順路前往萬座毛，沿新木棧道欣賞標誌性象鼻斷崖與翡翠綠波濤。</p>
               </div>
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-rose-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">11:30 - 13:45</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">11:30 - 13:45</span>
                   <h4 class="font-bold text-sm text-rose-900">【文青老美軍聚落】港川外人住宅街 (Minatogawa Stateside Town) 午餐與甜點</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1">從萬座毛沿國道 58 號順向南下約 35 分鐘直達浦添市港川。美軍老眷舍改造的純白矮房街區，氛圍悠閒好拍。午餐可在此享用美味手作漢堡或美式簡餐，並外帶知名甜點店 <strong>oHacorté 港川本店</strong> 的季節水果塔與 <strong>Hōkiboshi</strong> 黑糖可麗露！</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">從萬座毛沿國道 58 號順向南下約 35 分鐘直達浦添市港川。美軍老眷舍改造的純白矮房街區，氛圍悠閒好拍。午餐可在此享用美味手作漢堡或美式簡餐，並外帶知名甜點店 <strong>oHacorté 港川本店</strong> 的季節水果塔與 <strong>Hōkiboshi</strong> 黑糖可麗露！</p>
               </div>
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">14:15 - 16:30</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">14:15 - 16:30</span>
                   <h4 class="font-bold text-sm text-slate-900">ASHIBINAA Outlet 暢貨中心（最後免稅血拼與整理行李）</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1">距機場僅 15 分鐘。利用開闊長椅重新整併 8 人托運行李與推車，確保不超重（每人 23kg）。</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">距機場僅 15 分鐘。利用開闊長椅重新整併 8 人托運行李與推車，確保不超重（每人 23kg）。</p>
               </div>
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-rose-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">16:45 - 17:30</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">16:45 - 17:30</span>
                   <h4 class="font-bold text-sm text-rose-900">加油站加滿油 ➔ 門市順利歸還 2 台租車</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1">至指定油站加滿 Regular 汽油並保留收據。完成點交後，搭乘租車行接駁巴士前往那霸國際航廈。</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">至指定油站加滿 Regular 汽油並保留收據。完成點交後，搭乘租車行接駁巴士前往那霸國際航廈。</p>
               </div>
 
               <div class="relative">
                 <div class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white shadow"></div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">17:45 - 20:25</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="whitespace-nowrap flex-shrink-0 text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">17:45 - 20:25</span>
                   <h4 class="font-bold text-sm text-emerald-900">那霸機場國際線報到 ➔ 華航 CI123 平安返抵台灣</h4>
                 </div>
-                <p class="text-xs text-slate-600 mt-1">提早 2.5 小時完成掛行李與安檢（避開春節人潮）。20:25 準時起飛，21:05 返抵桃園機場第二航廈，圓滿結束 6 天 5 夜沖繩海島自駕之旅！</p>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">提早 2.5 小時完成掛行李與安檢（避開春節人潮）。20:25 準時起飛，21:05 返抵桃園機場第二航廈，圓滿結束 6 天 5 夜沖繩海島自駕之旅！</p>
               </div>
             </div>
           </div>
 
         </div>
 
-        <!-- Right: Embedded Interactive Day Route Map (lg:col-span-5 sticky) -->
-        <div class="lg:col-span-5 sticky top-20 space-y-3">
+        <!-- Right: Embedded Interactive Day Route Map (lg:col-span-7 sticky) -->
+        <div id="map-section-anchor" class="lg:col-span-7 lg:sticky lg:top-20 space-y-3 scroll-mt-20">
 
           <!-- Route Overview Card -->
           <div class="bg-slate-900 text-white p-4 rounded-xl shadow-md border border-slate-800">
@@ -782,8 +807,14 @@
           </div>
 
           <!-- Leaflet Interactive Map View -->
-          <div class="rounded-xl overflow-hidden border border-slate-200 shadow-inner h-[380px] sm:h-[440px] relative bg-slate-100">
+          <div id="map-backdrop" class="hidden" onclick="toggleMapFullscreen(false)"></div>
+          <div id="map-wrapper" class="rounded-xl overflow-hidden border border-slate-200 shadow-inner h-[360px] sm:h-[480px] lg:h-[580px] xl:h-[640px] relative bg-slate-100 transition-all">
             <div id="map" class="w-full h-full"></div>
+            <!-- Top-Right Expand / Fullscreen Button -->
+            <button id="map-expand-btn" onclick="toggleMapFullscreen()" type="button" title="切換全螢幕地圖"
+                    class="absolute top-3 right-3 bg-slate-900/90 hover:bg-slate-800 backdrop-blur-sm text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow-md z-[1000] flex items-center gap-1.5 transition print:hidden">
+              <i class="fa-solid fa-expand"></i> 放大地圖
+            </button>
             <!-- Map Overlay Legend -->
             <div class="absolute bottom-2 left-2 bg-white/95 backdrop-blur-sm px-2.5 py-1.5 rounded-lg border border-slate-200 text-[10px] text-slate-700 shadow-sm z-[1000] flex items-center gap-2">
               <span class="flex items-center gap-1 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>景點</span>
@@ -794,11 +825,11 @@
 
           <!-- Active Day Waypoint Stop Sequence List -->
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-            <div class="flex items-center justify-between text-xs font-bold text-slate-800 mb-2">
+            <div class="flex flex-wrap items-center justify-between gap-1 text-xs font-bold text-slate-800 mb-2">
               <span><i class="fa-solid fa-list-ol text-sky-600 mr-1"></i> 當日節點拜訪順序 (點擊卡片定位 ＆ 開啟導航)</span>
               <span class="text-[10px] text-slate-400 font-normal">依序前往</span>
             </div>
-            <div id="route-stops-list" class="space-y-1.5 max-h-[190px] overflow-y-auto custom-scrollbar pr-1">
+            <div id="route-stops-list" class="grid grid-cols-1 xl:grid-cols-2 gap-2 max-h-[260px] lg:max-h-[280px] overflow-y-auto custom-scrollbar pr-1">
               <!-- Dynamically populated by JS switchDay() -->
             </div>
           </div>
@@ -826,7 +857,7 @@
               <span class="text-amber-500 text-xs font-bold">★★★★★</span>
             </div>
             <h3 class="font-bold text-slate-900 text-sm">琉球之牛 & 燒肉本部牧場</h3>
-            <p class="text-xs text-slate-600 mt-1">
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
               <strong>琉球之牛 (那霸國際通店)</strong>：D2 晚餐，油花細緻如大理石，牛五花入口即化。<br>
               <strong>本部牧場 (本部店)</strong>：D4 晚餐，自營牧場認證黑毛和牛，牛肉香氣濃郁。
             </p>
@@ -845,7 +876,7 @@
               <span class="text-amber-500 text-xs font-bold">★★★★★</span>
             </div>
             <h3 class="font-bold text-slate-900 text-sm">傑克牛排館 & 首里茶房 美里御殿</h3>
-            <p class="text-xs text-slate-600 mt-1">
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
               <strong>傑克牛排館 (D1午餐)</strong>：距 THE NEST那覇 僅步行 3 分！鮮嫩里肌牛排配濃湯白飯。<br>
               <strong>首里茶房美里御殿 (D2午餐)</strong>：百年赤瓦古民家，阿古豬軟骨麵與和牛御膳。
             </p>
@@ -864,7 +895,7 @@
               <span class="text-amber-500 text-xs font-bold">★★★★★</span>
             </div>
             <h3 class="font-bold text-slate-900 text-sm">うなぎ料理 彥 パレット店</h3>
-            <p class="text-xs text-slate-600 mt-1">
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
               <strong>D1 必吃晚餐</strong>：位於國際通起點琉貿百貨（パレットくもじ）B1F，距 THE NEST那覇 步行約 9~10 分鐘。必點「三吃鰻魚桶飯」，晚餐 16:30–21:00（L.O. 20:30），年中無休。
             </p>
           </div>
@@ -882,7 +913,7 @@
               <span class="text-amber-500 text-xs font-bold">★★★★☆</span>
             </div>
             <h3 class="font-bold text-slate-900 text-sm">美國村 迴轉壽司市場</h3>
-            <p class="text-xs text-slate-600 mt-1">
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
               <strong>D3 必吃晚餐</strong>：北谷美濱門市每日從泊港及日本本土直送漁獲。鮭魚三味、甜蝦、海膽與現炸唐揚雞，品質遠勝一般連鎖壽司。
             </p>
           </div>
@@ -949,8 +980,20 @@
 
   </main>
 
-  <footer class="bg-slate-900 border-t border-slate-800 text-slate-400 text-xs py-6 mt-12">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+  <!-- Mobile-only Floating Quick-Jump Bar -->
+  <div class="lg:hidden fixed bottom-4 right-4 z-40 flex items-center gap-2 print:hidden">
+    <button type="button" onclick="scrollToSection('dailyItinerarySection')"
+            class="px-3.5 py-2.5 rounded-full bg-white/95 text-slate-800 border border-slate-300 shadow-lg text-xs font-bold flex items-center gap-1.5 active:scale-95 transition">
+      📋 每日行程
+    </button>
+    <button type="button" onclick="scrollToSection('map-section-anchor')"
+            class="px-3.5 py-2.5 rounded-full bg-sky-600 text-white shadow-lg shadow-sky-600/30 text-xs font-bold flex items-center gap-1.5 active:scale-95 transition">
+      🗺️ 地圖導航
+    </button>
+  </div>
+
+  <footer class="bg-slate-900 border-t border-slate-800 text-slate-400 text-xs py-6 pb-20 lg:pb-6 mt-12">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
       <div class="flex items-center space-x-2">
         <div class="w-6 h-6 rounded-md bg-sky-500 text-white flex items-center justify-center font-bold text-xs">
           A
@@ -1037,7 +1080,7 @@
       },
       5: {
         day: 5,
-        title: "恩納 ➔ 名護動植物園 ➔ 21世紀之森公園 ➔ 名護午餐 ➔ Sports Depo ➔ 來客夢採買＆晚餐",
+        title: "恩納 ➔ 名護動植物園 ➔ 21世紀之森公園 ➔ うるま市民食堂(位置確認) ➔ Sports Depo ➔ 來客夢",
         modeName: "全日自駕 2 車 (動物+大放電+旗艦採買)",
         modeIcon: "fa-car",
         distance: "約 65 km",
@@ -1047,8 +1090,8 @@
           { order: 1, name: "Onna Oceanview suites (出發)", lat: 26.4357109, lng: 127.8015671, cat: "hotel", time: "08:25", desc: "開車北上名護 (約35分鐘)", mapUrl: "https://maps.app.goo.gl/cz2BajhkYJ5h6rq26?g_st=il" },
           { order: 2, name: "名護自然動植物公園 (Neo Park)", lat: 26.6186, lng: 127.9946, cat: "attraction", time: "09:00", desc: "搭復古蒸氣火車、無遮擋餵水鳥/摸水豚" },
           { order: 3, name: "21世紀の森公園 大型遊具", lat: 26.5905092, lng: 127.973934, cat: "attraction", time: "11:10", desc: "順路南下僅8分！鯨鯊大型遊具免費放電", mapUrl: "https://maps.app.goo.gl/2kCcy3p7CGpMNsZ86?g_st=il" },
-          { order: 4, name: "名護在地午餐 (宮里そば / 幸っちゃんそば)", lat: 26.5880, lng: 127.9800, cat: "food", time: "12:40", desc: "避開うるま市民食堂週三公休！公園旁3分" },
-          { order: 5, name: "Sports Depo 具志川店", lat: 26.3672, lng: 127.8398, cat: "hotel", time: "14:35", desc: "戶外運動露營球鞋旗艦店（支援免稅）" },
+          { order: 4, name: "うるま市民食堂 (⚠️週三公休・位置參考)", lat: 26.3687, lng: 127.8385, cat: "food", time: "12:40", desc: "うるマルシェ旁（Sports Depo對面）！週三公休，可點定位確認位置", mapUrl: "https://www.google.com/maps/search/?api=1&query=%E3%81%86%E3%82%8B%E3%81%BE%E5%B8%82%E6%B0%91%E9%A3%9F%E5%A0%82+%E3%81%86%E3%82%8B%E3%83%9E%E3%83%AB%E3%82%B7%E3%82%A7" },
+          { order: 5, name: "Sports Depo 具志川店", lat: 26.3672, lng: 127.8398, cat: "attraction", time: "14:15", desc: "就在うるま市民食堂正對面！戶外運動旗艦店（支援免稅）" },
           { order: 6, name: "永旺夢樂城 沖繩來客夢 (採買＆晚餐)", lat: 26.3144, lng: 127.7958, cat: "food", time: "16:10", desc: "巨型水族箱、寶可夢中心、美食街/餐廳晚餐" },
           { order: 7, name: "Onna Oceanview suites", lat: 26.4357109, lng: 127.8015671, cat: "hotel", time: "21:00", desc: "自駕約 25 分鐘返回恩納套房休息", mapUrl: "https://maps.app.goo.gl/cz2BajhkYJ5h6rq26?g_st=il" }
         ]
@@ -1185,25 +1228,25 @@
         // Populate the stop list below the map
         if (stopsListContainer) {
           const stopItem = document.createElement('div');
-          stopItem.className = 'p-2 rounded-lg bg-white border border-slate-200 hover:border-sky-300 hover:bg-sky-50/50 transition flex items-center justify-between text-xs gap-2 shadow-xs';
+          stopItem.className = 'p-2.5 sm:p-2 rounded-lg bg-white border border-slate-200 hover:border-sky-300 hover:bg-sky-50/50 transition flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-2 shadow-xs';
 
           stopItem.innerHTML = `
-            <div class="flex items-center gap-2 truncate cursor-pointer flex-1" onclick="focusMapNode(${stop.lat}, ${stop.lng}, ${stop.order})">
-              <span class="w-5 h-5 rounded-full flex-shrink-0 flex items-center justify-center font-bold text-white text-[10px] shadow-sm" style="background-color: ${bgColor};">
+            <div class="flex items-start sm:items-center gap-2 min-w-0 cursor-pointer flex-1" onclick="focusMapNode(${stop.lat}, ${stop.lng}, ${stop.order})">
+              <span class="w-5 h-5 mt-0.5 sm:mt-0 rounded-full flex-shrink-0 flex items-center justify-center font-bold text-white text-[10px] shadow-sm" style="background-color: ${bgColor};">
                 ${stop.order}
               </span>
-              <div class="truncate text-left">
-                <span class="font-bold text-slate-800 truncate block">${stop.name}</span>
-                <span class="text-[10px] text-slate-400 block truncate">${stop.time} · ${stop.desc}</span>
+              <div class="min-w-0 text-left flex-1">
+                <span class="font-bold text-slate-800 break-words sm:truncate block">${stop.name}</span>
+                <span class="text-[11px] sm:text-[10px] text-slate-500 sm:text-slate-400 break-words sm:truncate block">${stop.time} · ${stop.desc}</span>
               </div>
             </div>
-            <div class="flex items-center gap-1 flex-shrink-0">
+            <div class="flex items-center gap-1.5 flex-shrink-0 self-end sm:self-center">
               <button onclick="focusMapNode(${stop.lat}, ${stop.lng}, ${stop.order})" title="地圖定位"
-                      class="px-2 py-1 rounded bg-slate-100 hover:bg-sky-100 text-slate-600 hover:text-sky-700 text-[10px] font-semibold transition flex items-center gap-1">
+                      class="py-1.5 px-3 sm:py-1 sm:px-2 rounded bg-slate-100 hover:bg-sky-100 text-slate-600 hover:text-sky-700 text-[11px] sm:text-[10px] font-semibold transition flex items-center gap-1">
                 <i class="fa-solid fa-crosshairs"></i> 定位
               </button>
               <a href="${googleMapsNavUrl}" target="_blank" title="開啟 Google Maps 導航"
-                 class="px-2 py-1 rounded text-white text-[10px] font-semibold transition flex items-center gap-1 hover:opacity-90 shadow-xs"
+                 class="py-1.5 px-3 sm:py-1 sm:px-2 rounded text-white text-[11px] sm:text-[10px] font-semibold transition flex items-center gap-1 hover:opacity-90 shadow-xs"
                  style="background-color: ${bgColor};">
                 <i class="fa-solid fa-diamond-turn-right"></i> 導航
               </a>
@@ -1239,7 +1282,61 @@
       if (targetMarker) {
         targetMarker.openPopup();
       }
+      if (window.innerWidth < 1024) {
+        const mapAnchor = document.getElementById('map-section-anchor');
+        if (mapAnchor) {
+          mapAnchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
     }
+
+    // Helper: Fullscreen / Expand Map Toggle
+    let isMapFullscreen = false;
+    function toggleMapFullscreen(forceState) {
+      const wrapper = document.getElementById('map-wrapper');
+      const backdrop = document.getElementById('map-backdrop');
+      const btn = document.getElementById('map-expand-btn');
+      if (!wrapper || !backdrop || !btn) return;
+
+      isMapFullscreen = (typeof forceState === 'boolean') ? forceState : !isMapFullscreen;
+
+      if (isMapFullscreen) {
+        wrapper.classList.add('map-fullscreen-active');
+        backdrop.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+        btn.innerHTML = '<i class="fa-solid fa-compress"></i> 縮小還原';
+      } else {
+        wrapper.classList.remove('map-fullscreen-active');
+        backdrop.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+        btn.innerHTML = '<i class="fa-solid fa-expand"></i> 放大地圖';
+      }
+
+      setTimeout(() => {
+        if (map) {
+          map.invalidateSize();
+          if (currentRouteLayer) {
+            map.fitBounds(currentRouteLayer.getBounds(), {
+              padding: [35, 35],
+              maxZoom: 14
+            });
+          }
+        }
+      }, 220);
+    }
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isMapFullscreen) {
+        toggleMapFullscreen(false);
+      }
+    });
 
     // 4. Tab Switching Engine (Syncs Timeline + Dynamic Route Map)
     function switchDay(dayIndex) {
@@ -1273,10 +1370,14 @@
 
     function initStaminaChart() {
       const ctx = document.getElementById('staminaChart').getContext('2d');
+      const isMobileChart = window.innerWidth < 640;
+      const chartLabels = isMobileChart
+        ? ['D1 那霸', 'D2 首里/浦添', 'D3 DMM/取車', 'D4 美麗海/櫻花', 'D5 名護/來客夢', 'D6 萬座毛/返台']
+        : ['D1 單軌/牛排/波上宮/彥パレット店', 'D2 單軌/首里城/達磨寺/浦添溜滑梯', 'D3 小祿寄放/DMM水族館/15:30取車', 'D4 美麗海/古宇利/八重岳櫻花', 'D5 動植物園/21世紀公園/Depo/來客夢', 'D6 萬座毛/港川外人/Outlet/返台'];
       new Chart(ctx, {
         type: 'line',
         data: {
-          labels: ['D1 單軌/牛排/波上宮/彥パレット店', 'D2 單軌/首里城/達磨寺/浦添溜滑梯', 'D3 小祿寄放/DMM水族館/15:30取車', 'D4 美麗海/古宇利/八重岳櫻花', 'D5 動植物園/21世紀公園/Depo/來客夢', 'D6 萬座毛/港川外人/Outlet/返台'],
+          labels: chartLabels,
           datasets: [
             {
               label: '駕駛自駕疲勞指數 (司機)',
