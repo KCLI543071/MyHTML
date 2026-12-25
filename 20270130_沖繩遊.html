@@ -82,6 +82,10 @@
       min-height: 0;
       z-index: 1;
     }
+    .map-anchor-fullscreen {
+      position: static !important;
+      z-index: auto !important;
+    }
     .map-fullscreen-active {
       position: fixed !important;
       inset: 12px !important;
@@ -807,13 +811,17 @@
           </div>
 
           <!-- Leaflet Interactive Map View -->
-          <div id="map-backdrop" class="hidden" onclick="toggleMapFullscreen(false)"></div>
-          <div id="map-wrapper" class="rounded-xl overflow-hidden border border-slate-200 shadow-inner h-[360px] sm:h-[480px] lg:h-[580px] xl:h-[640px] relative bg-slate-100 transition-all">
+          <div id="map-wrapper" class="rounded-xl overflow-hidden border border-slate-200 shadow-inner h-[360px] sm:h-[480px] lg:h-[580px] xl:h-[640px] relative bg-slate-100">
             <div id="map" class="w-full h-full"></div>
             <!-- Top-Right Expand / Fullscreen Button -->
             <button id="map-expand-btn" onclick="toggleMapFullscreen()" type="button" title="切換全螢幕地圖"
-                    class="absolute top-3 right-3 bg-slate-900/90 hover:bg-slate-800 backdrop-blur-sm text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow-md z-[1000] flex items-center gap-1.5 transition print:hidden">
+                    class="absolute top-3 right-3 bg-slate-900/90 hover:bg-slate-800 backdrop-blur-sm text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow-md z-[10000] flex items-center gap-1.5 transition print:hidden">
               <i class="fa-solid fa-expand"></i> 放大地圖
+            </button>
+            <!-- Fullscreen-only Bottom-Center Close Pill -->
+            <button id="map-close-bottom-btn" onclick="toggleMapFullscreen(false)" type="button" title="縮小還原地圖"
+                    class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-xl z-[10000] items-center gap-1.5 transition whitespace-nowrap print:hidden">
+              <i class="fa-solid fa-xmark"></i> 縮小還原地圖（按 ESC 亦可關閉）
             </button>
             <!-- Map Overlay Legend -->
             <div class="absolute bottom-2 left-2 bg-white/95 backdrop-blur-sm px-2.5 py-1.5 rounded-lg border border-slate-200 text-[10px] text-slate-700 shadow-sm z-[1000] flex items-center gap-2">
@@ -991,6 +999,9 @@
       🗺️ 地圖導航
     </button>
   </div>
+
+  <!-- Fullscreen Map Backdrop (direct child of body to escape stacking contexts) -->
+  <div id="map-backdrop" class="hidden" onclick="toggleMapFullscreen(false)"></div>
 
   <footer class="bg-slate-900 border-t border-slate-800 text-slate-400 text-xs py-6 pb-20 lg:pb-6 mt-12">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
@@ -1293,23 +1304,42 @@
     // Helper: Fullscreen / Expand Map Toggle
     let isMapFullscreen = false;
     function toggleMapFullscreen(forceState) {
+      const anchor = document.getElementById('map-section-anchor');
       const wrapper = document.getElementById('map-wrapper');
       const backdrop = document.getElementById('map-backdrop');
       const btn = document.getElementById('map-expand-btn');
+      const closeBottomBtn = document.getElementById('map-close-bottom-btn');
+      const header = document.querySelector('header');
       if (!wrapper || !backdrop || !btn) return;
 
       isMapFullscreen = (typeof forceState === 'boolean') ? forceState : !isMapFullscreen;
 
       if (isMapFullscreen) {
+        if (anchor) anchor.classList.add('map-anchor-fullscreen');
+        if (header) header.classList.add('hidden');
         wrapper.classList.add('map-fullscreen-active');
         backdrop.classList.remove('hidden');
         document.body.classList.add('overflow-hidden');
-        btn.innerHTML = '<i class="fa-solid fa-compress"></i> 縮小還原';
+        btn.classList.remove('bg-slate-900/90', 'hover:bg-slate-800');
+        btn.classList.add('bg-rose-600', 'hover:bg-rose-700');
+        btn.innerHTML = '<i class="fa-solid fa-xmark"></i> 縮小還原';
+        if (closeBottomBtn) {
+          closeBottomBtn.classList.remove('hidden');
+          closeBottomBtn.classList.add('flex');
+        }
       } else {
+        if (anchor) anchor.classList.remove('map-anchor-fullscreen');
+        if (header) header.classList.remove('hidden');
         wrapper.classList.remove('map-fullscreen-active');
         backdrop.classList.add('hidden');
         document.body.classList.remove('overflow-hidden');
+        btn.classList.remove('bg-rose-600', 'hover:bg-rose-700');
+        btn.classList.add('bg-slate-900/90', 'hover:bg-slate-800');
         btn.innerHTML = '<i class="fa-solid fa-expand"></i> 放大地圖';
+        if (closeBottomBtn) {
+          closeBottomBtn.classList.add('hidden');
+          closeBottomBtn.classList.remove('flex');
+        }
       }
 
       setTimeout(() => {
