@@ -1,0 +1,2735 @@
+<!DOCTYPE html>
+<!--
+  專案名稱: 2027 澎湖國慶三代大家族 14 人旅遊企劃手冊
+  檔案名稱: 20271009_澎湖家族之旅_v1.0.html
+  檔案版本: v1.0 (初版建立)
+  更新日期: 2026-12-26
+  資料查詢日期: 2026-12-26
+  變更說明:
+    1. 依據 2027/10/09(六) ~ 2027/10/11(一) 國慶 3 天 2 夜自然連假完成 14 人三代家族規劃。
+    2. 成員設定：爸媽 2 位長輩 + 3 個家庭各 4 口（8 大 6 小，小孩年齡 14/12/9/8/6/5 歲）。
+    3. 技術架構嚴格遵循 adventure-king Skill：單一完整 HTML 檔、100% 原生 CSS、純 CSS/SVG 預算視覺化、
+       無 Tailwind CDN / 無 Chart.js / 無外部圖床依賴、集中式 TRIP_DATA 資料源、全連結 encodeURIComponent()。
+    4. 整合桌機左右雙欄地圖連動 + 手機跨平台全螢幕放大地圖模式（支援 100dvh、安全區域、Esc 與返回鍵退出）
+       與 Leaflet 離線降級導航清單。
+    5. 內建 Day 2 東海跳島 Plan A / Plan B（10 月東北季風強風備案）即時切換與地圖連動。
+    6. 收錄 4 間觀光署合法登記 14–16 人包棟民宿比較表、9 間必吃美食與烤肉代訂表、
+       14 人國慶管制航線搶票作戰卡、10 月歷史氣候穿搭及 localStorage 互動式行前檢查清單。
+-->
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>2027 澎湖國慶三代大家族 14 人旅遊企劃手冊｜3天2夜包棟跳島 v1.0</title>
+
+  <!-- Leaflet 1.9.4 CSS (OpenStreetMap 互動地圖) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    :root {
+      --ocean-900: #0c4a6e;
+      --ocean-800: #075985;
+      --ocean-700: #0369a1;
+      --ocean-600: #0284c7;
+      --ocean-500: #0ea5e9;
+      --ocean-100: #e0f2fe;
+      --ocean-50: #f0f9ff;
+      --teal-700: #0f766e;
+      --teal-600: #0d9488;
+      --teal-100: #ccfbf1;
+      --sand-600: #d97706;
+      --sand-500: #f59e0b;
+      --sand-100: #fef3c7;
+      --sand-50: #fffbeb;
+      --coral-600: #e11d48;
+      --coral-500: #f43f5e;
+      --coral-100: #ffe4e6;
+      --violet-600: #7c3aed;
+      --violet-100: #ede9fe;
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-100: #d1fae5;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --bg: #f3f7fb;
+      --surface: #ffffff;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 28px rgba(12, 74, 110, 0.09);
+      --shadow-lg: 0 20px 44px rgba(12, 74, 110, 0.16);
+      --font-sans: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--slate-800);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.map-fs-lock {
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    a {
+      color: var(--ocean-700);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Navigation Bar */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--slate-200);
+    }
+
+    .top-nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      color: var(--ocean-900);
+      font-size: 0.98rem;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 2px;
+    }
+
+    .nav-links::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-links a {
+      flex: 0 0 auto;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--slate-600);
+      padding: 6px 11px;
+      border-radius: 999px;
+      transition: background 0.18s, color 0.18s;
+    }
+
+    .nav-links a:hover {
+      background: var(--ocean-50);
+      color: var(--ocean-700);
+      text-decoration: none;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 45%, #0d9488 100%);
+      color: #ffffff;
+      padding: 36px 0 44px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 -1px 0;
+      height: 28px;
+      background: var(--bg);
+      border-radius: 28px 28px 0 0;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-glass {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+    }
+
+    .badge-sun {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-ocean {
+      background: var(--ocean-100);
+      color: var(--ocean-800);
+    }
+
+    .badge-teal {
+      background: var(--teal-100);
+      color: var(--teal-700);
+    }
+
+    .badge-coral {
+      background: var(--coral-100);
+      color: var(--coral-600);
+    }
+
+    .badge-emerald {
+      background: var(--emerald-100);
+      color: var(--emerald-700);
+    }
+
+    .badge-slate {
+      background: var(--slate-100);
+      color: var(--slate-700);
+    }
+
+    .badge-violet {
+      background: var(--violet-100);
+      color: var(--violet-600);
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.65rem, 3.6vw, 2.55rem);
+      line-height: 1.25;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-sub {
+      margin: 0 0 22px;
+      max-width: 820px;
+      font-size: 0.98rem;
+      color: rgba(240, 249, 255, 0.94);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      color: rgba(224, 242, 254, 0.9);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .kpi-note {
+      font-size: 0.75rem;
+      color: rgba(224, 242, 254, 0.85);
+      margin-top: 3px;
+    }
+
+    /* Section */
+    section.block {
+      margin: 26px 0;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: clamp(1.22rem, 2.2vw, 1.52rem);
+      font-weight: 900;
+      color: var(--ocean-900);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-desc {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+      color: var(--slate-600);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 18px;
+    }
+
+    /* Family highlights row */
+    .highlights-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .hl-item {
+      background: var(--surface);
+      border: 1px solid var(--slate-200);
+      border-left: 4px solid var(--ocean-600);
+      border-radius: var(--radius-md);
+      padding: 14px 15px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hl-item.teal { border-left-color: var(--teal-600); }
+    .hl-item.sand { border-left-color: var(--sand-500); }
+    .hl-item.coral { border-left-color: var(--coral-500); }
+
+    .hl-item h3 {
+      margin: 0 0 4px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--slate-900);
+    }
+
+    .hl-item p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--slate-600);
+    }
+
+    /* Flight Strategy Alert Card */
+    .alert-card {
+      background: linear-gradient(135deg, #fffbeb 0%, #ffffff 65%);
+      border: 1px solid #fcd34d;
+      border-left: 6px solid #d97706;
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .alert-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.06rem;
+      color: #92400e;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .flight-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .flight-box {
+      background: #ffffff;
+      border: 1px solid #fde68a;
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      font-size: 0.84rem;
+    }
+
+    .flight-box strong {
+      display: block;
+      color: #78350f;
+      margin-bottom: 3px;
+      font-size: 0.88rem;
+    }
+
+    /* Planner Split Layout: Timeline + Sticky Map */
+    .planner-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .timeline-pane {
+      min-width: 0;
+    }
+
+    .map-pane {
+      position: sticky;
+      top: 72px;
+      min-width: 0;
+    }
+
+    /* Day Tabs */
+    .tabs-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px 10px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .tabs-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--slate-300);
+      background: var(--surface);
+      color: var(--slate-700);
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      min-width: 138px;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn small {
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--slate-500);
+    }
+
+    .tab-btn:hover {
+      border-color: var(--ocean-500);
+      background: var(--ocean-50);
+    }
+
+    .tab-btn.active {
+      background: var(--ocean-700);
+      border-color: var(--ocean-700);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(3, 105, 161, 0.28);
+    }
+
+    .tab-btn.active small {
+      color: rgba(224, 242, 254, 0.92);
+    }
+
+    /* Day Summary Header */
+    .day-banner {
+      background: var(--surface);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .day-banner h3 {
+      margin: 0 0 6px;
+      font-size: 1.08rem;
+      color: var(--ocean-900);
+    }
+
+    .day-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--slate-600);
+    }
+
+    /* Plan A / B Toggle */
+    .plan-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+      padding: 10px 12px;
+      background: var(--ocean-50);
+      border: 1px solid #bae6fd;
+      border-radius: var(--radius-md);
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .plan-switcher-label {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--ocean-900);
+    }
+
+    .plan-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .plan-btn {
+      border: 1px solid var(--ocean-600);
+      background: #ffffff;
+      color: var(--ocean-800);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .plan-btn.active {
+      background: var(--ocean-700);
+      color: #ffffff;
+    }
+
+    .plan-btn.plan-b.active {
+      background: var(--teal-700);
+      border-color: var(--teal-700);
+      color: #ffffff;
+    }
+
+    /* Timeline Cards */
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .stop-card {
+      background: var(--surface);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr);
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.16s, box-shadow 0.16s, transform 0.16s;
+    }
+
+    .stop-card:hover {
+      border-color: var(--ocean-500);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-1px);
+    }
+
+    .stop-card.is-highlighted {
+      border-color: var(--ocean-600);
+      background: var(--ocean-50);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
+    }
+
+    .stop-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.18);
+      flex-shrink: 0;
+    }
+
+    .stop-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .stop-time {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--ocean-700);
+      background: var(--ocean-50);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid #bae6fd;
+    }
+
+    .stop-title {
+      margin: 2px 0 4px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--slate-900);
+    }
+
+    .stop-desc {
+      margin: 0 0 7px;
+      font-size: 0.86rem;
+      color: var(--slate-600);
+    }
+
+    .stop-tip {
+      font-size: 0.8rem;
+      color: #92400e;
+      background: var(--sand-50);
+      border: 1px solid #fde68a;
+      border-radius: var(--radius-sm);
+      padding: 6px 9px;
+      margin-bottom: 8px;
+    }
+
+    .stop-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid var(--slate-300);
+      background: #ffffff;
+      color: var(--slate-700);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn-chip:hover {
+      background: var(--slate-100);
+      text-decoration: none;
+    }
+
+    .btn-chip.primary {
+      background: var(--ocean-600);
+      border-color: var(--ocean-600);
+      color: #ffffff;
+    }
+
+    .btn-chip.primary:hover {
+      background: var(--ocean-700);
+    }
+
+    .day-footer-note {
+      margin-top: 12px;
+      background: var(--slate-50);
+      border: 1px dashed var(--slate-300);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 0.84rem;
+      color: var(--slate-700);
+    }
+
+    /* Map Card & Controls */
+    .map-card {
+      background: var(--surface);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .map-header {
+      padding: 12px 14px;
+      background: linear-gradient(90deg, var(--ocean-900) 0%, var(--ocean-700) 100%);
+      color: #ffffff;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .map-header-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .map-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .map-action-btn {
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+
+    .map-action-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .map-filter-bar {
+      display: flex;
+      gap: 6px;
+      padding: 8px 12px;
+      background: var(--slate-50);
+      border-bottom: 1px solid var(--slate-200);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .map-filter-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-pill {
+      flex: 0 0 auto;
+      border: 1px solid var(--slate-300);
+      background: #ffffff;
+      color: var(--slate-700);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--ocean-800);
+      border-color: var(--ocean-800);
+      color: #ffffff;
+    }
+
+    #map {
+      width: 100%;
+      height: 460px;
+      min-height: 320px;
+      background: #e2e8f0;
+      z-index: 1;
+    }
+
+    .map-legend {
+      padding: 9px 12px;
+      background: #ffffff;
+      border-top: 1px solid var(--slate-200);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.76rem;
+      color: var(--slate-600);
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .legend-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .legend-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+    }
+
+    .legend-dot i {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+    }
+
+    .map-fs-bottom-bar {
+      display: none;
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+      background: #ffffff;
+      border-top: 1px solid var(--slate-200);
+      justify-content: center;
+    }
+
+    .map-fs-return-btn {
+      width: 100%;
+      max-width: 360px;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 18px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      background: var(--ocean-800);
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    #mapPanelWrapper.map-fullscreen-active {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
+      border-radius: 0;
+      border: none;
+      background: #ffffff;
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    #mapPanelWrapper.map-fullscreen-active #map {
+      flex: 1 1 auto;
+      height: auto;
+      min-height: 0;
+    }
+
+    #mapPanelWrapper.map-fullscreen-active .map-fs-bottom-bar {
+      display: flex;
+    }
+
+    /* Custom Leaflet Pin */
+    .ph-pin {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.35);
+      font-family: var(--font-sans);
+    }
+
+    .leaflet-div-icon {
+      background: transparent !important;
+      border: none !important;
+    }
+
+    /* Fallback map list */
+    .map-fallback {
+      padding: 16px;
+      height: 100%;
+      overflow-y: auto;
+      background: #f8fafc;
+    }
+
+    .map-fallback-notice {
+      background: var(--sand-50);
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+    }
+
+    .fallback-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 8px;
+    }
+
+    .fallback-link {
+      display: block;
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      color: var(--slate-800);
+      font-weight: 700;
+    }
+
+    .fallback-link small {
+      display: block;
+      font-weight: 500;
+      color: var(--ocean-700);
+      margin-top: 2px;
+    }
+
+    /* Semantic Tables */
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--slate-200);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: 0.86rem;
+    }
+
+    thead th {
+      background: var(--ocean-900);
+      color: #ffffff;
+      text-align: left;
+      padding: 11px 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      border-bottom: 2px solid var(--ocean-800);
+    }
+
+    tbody td {
+      padding: 12px;
+      border-bottom: 1px solid var(--slate-200);
+      vertical-align: top;
+      color: var(--slate-700);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:nth-child(even) td {
+      background: #fafcfe;
+    }
+
+    tbody tr:hover td {
+      background: var(--ocean-50);
+    }
+
+    .cell-title {
+      font-weight: 800;
+      color: var(--slate-900);
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+    }
+
+    .cell-sub {
+      font-size: 0.78rem;
+      color: var(--slate-500);
+      margin-top: 3px;
+    }
+
+    .cell-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    /* Tour Comparison Cards (Day 2 Jump Island Options) */
+    .island-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .island-card {
+      background: var(--surface);
+      border: 1px solid var(--slate-200);
+      border-top: 4px solid var(--ocean-600);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .island-card.alt {
+      border-top-color: var(--sand-500);
+    }
+
+    .island-card h4 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      color: var(--slate-900);
+    }
+
+    .island-card ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 0.85rem;
+      color: var(--slate-700);
+    }
+
+    .island-card li {
+      margin-bottom: 4px;
+    }
+
+    /* Budget Layout + Pure CSS Chart */
+    .budget-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .budget-summary-box {
+      background: linear-gradient(135deg, var(--ocean-900) 0%, var(--teal-700) 100%);
+      color: #ffffff;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .budget-summary-box .big {
+      font-size: 1.65rem;
+      font-weight: 900;
+      margin: 2px 0;
+    }
+
+    .budget-summary-box p {
+      margin: 4px 0 0;
+      font-size: 0.82rem;
+      color: rgba(240, 249, 255, 0.9);
+    }
+
+    .bar-chart {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .bar-row-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--slate-800);
+      margin-bottom: 4px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 14px;
+      background: var(--slate-100);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--slate-200);
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    /* Climate & Checklist */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .climate-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .climate-pill {
+      background: var(--ocean-50);
+      border: 1px solid #bae6fd;
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .climate-pill strong {
+      display: block;
+      font-size: 1.05rem;
+      color: var(--ocean-900);
+    }
+
+    .climate-pill span {
+      font-size: 0.74rem;
+      color: var(--slate-600);
+    }
+
+    .info-list {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 0.86rem;
+      color: var(--slate-700);
+    }
+
+    .info-list li {
+      margin-bottom: 6px;
+    }
+
+    /* Interactive Checklist */
+    .checklist-progress {
+      margin: 10px 0 12px;
+    }
+
+    .checklist-items {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 0.84rem;
+    }
+
+    .checklist-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--teal-600);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .checklist-item label {
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .checklist-item.done label {
+      text-decoration: line-through;
+      color: var(--slate-500);
+    }
+
+    .checklist-del {
+      border: none;
+      background: transparent;
+      color: var(--slate-500);
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 0 4px;
+    }
+
+    .checklist-del:hover {
+      color: var(--coral-600);
+    }
+
+    .checklist-add {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .checklist-add input {
+      flex: 1 1 180px;
+      padding: 8px 11px;
+      border: 1px solid var(--slate-300);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.86rem;
+    }
+
+    .btn-solid {
+      border: none;
+      background: var(--ocean-700);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .btn-solid:hover {
+      background: var(--ocean-800);
+    }
+
+    .btn-outline {
+      border: 1px solid var(--slate-300);
+      background: #ffffff;
+      color: var(--slate-700);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    /* Footer & Sources */
+    footer.site-footer {
+      margin-top: 38px;
+      background: var(--slate-900);
+      color: #cbd5e1;
+      padding: 28px 0 36px;
+      font-size: 0.84rem;
+    }
+
+    footer.site-footer h3 {
+      margin: 0 0 10px;
+      color: #ffffff;
+      font-size: 1rem;
+    }
+
+    .sources-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .source-item a {
+      color: #7dd3fc;
+      font-weight: 600;
+    }
+
+    .footer-meta {
+      border-top: 1px solid #334155;
+      padding-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.79rem;
+      color: #94a3b8;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    /* Filter chips for food table */
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .note-banner {
+      background: var(--ocean-50);
+      border: 1px solid #bae6fd;
+      color: var(--ocean-900);
+      padding: 10px 13px;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+    }
+
+    .warn-banner {
+      background: var(--coral-100);
+      border: 1px solid #fda4af;
+      color: #881337;
+      padding: 10px 13px;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      margin-top: 10px;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1023px) {
+      .planner-layout {
+        grid-template-columns: 1fr;
+      }
+
+      /* 手機與平板優先顯示互動地圖，方便長輩與小孩點擊全螢幕放大 */
+      .map-pane {
+        position: static;
+        order: -1;
+      }
+
+      #map {
+        height: 340px;
+        min-height: 320px;
+      }
+
+      .budget-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 639px) {
+      .hero {
+        padding: 26px 0 38px;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 9px;
+      }
+
+      .card {
+        padding: 14px;
+      }
+
+      .tab-btn {
+        min-width: 118px;
+        padding: 9px 12px;
+      }
+
+      .climate-stats {
+        grid-template-columns: 1fr;
+      }
+
+      .leaflet-control-zoom a {
+        width: 36px !important;
+        height: 36px !important;
+        line-height: 36px !important;
+        font-size: 18px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Top Navigation -->
+  <nav class="top-nav" aria-label="頁面快速導覽">
+    <div class="top-nav-inner">
+      <div class="nav-brand">
+        <span aria-hidden="true">🏝️</span>
+        <span>2027 澎湖家族之旅</span>
+      </div>
+      <div class="nav-links">
+        <a href="#flight-plan">搶票作戰</a>
+        <a href="#itinerary">每日行程與地圖</a>
+        <a href="#villas">包棟民宿</a>
+        <a href="#food">美食與BBQ</a>
+        <a href="#budget">預算試算</a>
+        <a href="#weather-prep">氣候與清單</a>
+        <a href="#sources">資料來源</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="hero">
+    <div class="container">
+      <div class="hero-badges">
+        <span class="badge badge-glass">v1.0 初版企劃</span>
+        <span class="badge badge-sun">國慶 3 天自然連假・免請假</span>
+        <span class="badge badge-glass">更新日期 2026-12-26</span>
+      </div>
+      <h1>2027 澎湖國慶三代大家族旅遊手冊</h1>
+      <p class="hero-sub">
+        專為 <strong>14 人三代同行</strong>（爸媽 2 位長輩 ＋ 我、哥哥、姐姐 3 個家庭各 4 口）量身打造：
+        台北松山直飛免舟車勞頓、2 台 9 人座商務包車穿梭聚落、連住 2 晚合法質感包棟民宿庭院 BBQ，
+        並針對 <strong>10 月東北季風</strong>預留東海跳島 Plan A / 強風室內 Plan B 雙軌方案。
+      </p>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">📅 出發日期（3天2夜）</div>
+          <div class="kpi-value">2027/10/09 – 10/11</div>
+          <div class="kpi-note">週六～週一國慶連假（全年 0 補班）</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">👨‍👩‍👧‍👦 成員結構（共 14 人）</div>
+          <div class="kpi-value">8 大 6 小（三代同堂）</div>
+          <div class="kpi-note">小孩：14 / 12 / 9 / 8 / 6 / 5 歲</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">✈️ 往返與島內交通</div>
+          <div class="kpi-value">TSA ⇄ MZG ＋ 2×9人座</div>
+          <div class="kpi-note">直飛約 55 分・每車 7 人寬裕舒適</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">💰 預算定位（每人均價）</div>
+          <div class="kpi-value">NT$ 15,500（基準）</div>
+          <div class="kpi-note">區間 14,364–19,500（依房型升級）</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Core Highlights -->
+    <section class="block" aria-label="核心亮點">
+      <div class="highlights-grid">
+        <div class="hl-item">
+          <h3>🏡 14–16 人合法包棟連住 2 晚</h3>
+          <p>免搬行李，三家人晚上齊聚大客廳、庭院烤肉、歡唱或麻將同樂；已篩選 4 間觀光署登記合法民宿並標示電梯資訊。</p>
+        </div>
+        <div class="hl-item teal">
+          <h3>🚐 2 台 9 人座專車含司機</h3>
+          <p>每台只坐 7 人，大行李輕鬆放；長輩與 5 歲幼童免日曬騎車，上下車順暢又好進出北環與二崁聚落巷弄。</p>
+        </div>
+        <div class="hl-item sand">
+          <h3>🚤 東海跳島 ＋ Plan B 雙軌備案</h3>
+          <p>Day 2 海象好就出海體驗潮間帶與海釣；若 10 月東北季風停航，一鍵切換水族館、澎博館與 Pier 3 室內放電行程。</p>
+        </div>
+        <div class="hl-item coral">
+          <h3>🦀 海鮮大圓桌 ＋ 庭院 BBQ</h3>
+          <p>安排一餐 14 人澎湃海鮮合菜大圓桌、一晚民宿代訂澎湖鮮蚵小管烤肉派對，外加必吃仙人掌冰、小管麵線與仙草冰。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14-Person Flight Strategy Card -->
+    <section id="flight-plan" class="block">
+      <div class="alert-card">
+        <h3>🚨 關鍵第一戰：14 人國慶管制航線搶票作戰卡（台北松山 TSA ⇄ 澎湖 MZG）</h3>
+        <p style="margin:0 0 8px; font-size:0.87rem; color:#78350f;">
+          國慶連假屬於民航局公告之<strong>離島管制航線疏運期間</strong>。參考往年規則，航空公司（立榮、華信）通常於出發前約 2 個月（<strong>預計 2027 年 8 月上旬上午 09:00</strong>，確切日期請追蹤民航局 2027 年公告）統一開放網路與超商訂位。
+        </p>
+        <div class="flight-grid">
+          <div class="flight-box">
+            <strong>組別分工（網路單筆上限 4 人）</strong>
+            提前備妥 14 人姓名、身分證字號與出生日期：<br>
+            • 第 1 組（我）：爸媽＋家裡 2 人（4 人）<br>
+            • 第 2 組（哥哥）：哥嫂＋2 小（4 人）<br>
+            • 第 3 組（姐姐）：姐夫＋2 小（4 人）<br>
+            • 第 4 組（隊友）：剩餘 2 位（2 人）
+          </div>
+          <div class="flight-box">
+            <strong>票價結構參考（2026 核定標準）</strong>
+            • 成人全票（10 人，含 14/12 歲）：去程含稅約 NT$ 2,098–2,263；回程免 5% 稅約 NT$ 1,998–2,155（來回約 <strong>NT$ 4,100–4,418</strong>）<br>
+            • 兒童票（4 人，9/8/6/5 歲未滿 12 歲）：約全票 <strong>75 折</strong>（來回約 NT$ 3,100–3,300）<br>
+            • 敬老票（若爸媽滿 65 歲）：享 <strong>5 折</strong>優惠
+          </div>
+          <div class="flight-box">
+            <strong>管制限制與退票注意</strong>
+            尖峰班次機票將加註<strong>「限當日當班次」</strong>及<strong>「逾期作廢」</strong>。退票依起飛前天數採分級手續費（最高票面價 <strong>10% / 20% / 30%</strong>），請確認全員時間後再同步刷卡。
+          </div>
+          <div class="flight-box">
+            <strong>省心備案：旅行社團體機位</strong>
+            若擔心 14 人分散不同航班，可於 <strong>2027 年 6–7 月</strong>起先洽詢澎湖在地旅行社或大型旅行社（易遊網／雄獅／可樂）預留「14 人團體機加酒」或「包棟民宿協助代訂機位」。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Interactive Split Planner: Itinerary + Leaflet Map -->
+    <section id="itinerary" class="block">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">🗺️ 每日行程與互動地圖</h2>
+          <p class="section-desc">桌機可對照左右雙欄操作；手機可點「全螢幕放大」檢視大圖。點擊任一景點「在地圖定位」即可飛移並開啟詳情。</p>
+        </div>
+      </div>
+
+      <!-- Day Tabs -->
+      <div class="tabs-bar" role="tablist" aria-label="每日行程切換">
+        <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-day1" data-day="day1" id="tab-day1">
+          <span>Day 1・10/09（六）</span>
+          <small>北環玄武岩・海鮮合菜</small>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-day2" data-day="day2" id="tab-day2">
+          <span>Day 2・10/10（日）</span>
+          <small>東海跳島/備案・BBQ</small>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-day3" data-day="day3" id="tab-day3">
+          <span>Day 3・10/11（一）</span>
+          <small>摩西分海・市區小吃返航</small>
+        </button>
+      </div>
+
+      <div class="planner-layout">
+        <!-- Left Column: Timeline Panels -->
+        <div class="timeline-pane">
+          <!-- Day 1 Panel -->
+          <div class="day-panel" id="panel-day1" role="tabpanel" aria-labelledby="tab-day1">
+            <div class="day-banner">
+              <h3>Day 1（10/09 週六）｜飛抵菊島・北環經典玄武岩與海鮮大圓桌</h3>
+              <div class="day-meta">
+                <span>🕘 建議出發：松山早班機（約 07:30–08:30）</span>
+                <span>🚐 交通：2 台 9 人座專車全包</span>
+                <span>🏡 住宿：合法質感包棟民宿（第 1 晚）</span>
+              </div>
+            </div>
+            <div class="timeline-list" id="timeline-day1"></div>
+            <div class="day-footer-note">
+              <strong>🍽️ 晚餐備選 &amp; 雨備提醒：</strong>若北環節奏悠閒、想直接在西嶼吃名店，可改訂<strong>清心飲食店</strong>（10:00–19:30，<strong>僅收現金</strong>，香酥炸大蝦每人限點一隻），飯後再搭專車回包棟民宿。若遇降雨可於跨海大橋後直接前往<strong>澎湖水族館</strong>躲雨。
+            </div>
+          </div>
+
+          <!-- Day 2 Panel -->
+          <div class="day-panel" id="panel-day2" role="tabpanel" aria-labelledby="tab-day2" hidden>
+            <div class="day-banner">
+              <h3>Day 2（10/10 週日・國慶日）｜東海生態跳島（含強風備案）＋包棟庭院 BBQ 之夜</h3>
+              <div class="day-meta">
+                <span>🕗 建議出發：08:00 民宿集合</span>
+                <span>⚠️ 關鍵變數：10 月東北季風風力</span>
+                <span>🏡 住宿：合法質感包棟民宿（第 2 晚）</span>
+              </div>
+            </div>
+
+            <div class="plan-switcher" aria-label="Day 2 方案切換">
+              <span class="plan-switcher-label">海象雙軌切換（同步更新右側地圖）：</span>
+              <div class="plan-btn-group">
+                <button class="plan-btn active" type="button" data-plan="planA" id="btn-planA">☀️ Plan A：東海生態跳島</button>
+                <button class="plan-btn plan-b" type="button" data-plan="planB" id="btn-planB">🌬️ Plan B：強風停航室內備案</button>
+              </div>
+            </div>
+
+            <div class="timeline-list" id="timeline-day2"></div>
+
+            <div class="island-grid">
+              <div class="island-card">
+                <h4><span class="badge badge-teal">長輩＋5歲幼童首選</span> 晶翔號一日漁夫體驗</h4>
+                <ul>
+                  <li><strong>出發碼頭：</strong>湖西沙港碼頭（約 6–7 小時）</li>
+                  <li><strong>參考價格：</strong>成人約 NT$ 1,000–1,200／人（兒童／幼兒另有優惠；升級豪華海鮮痛風餐約 NT$ 2,800／人）</li>
+                  <li><strong>亮點：</strong>員貝嶼文房四寶巡航、手線海釣、拉蟹網、潮間帶抱礅抓魚、沙港在地合菜（六菜一湯）</li>
+                  <li><strong>提醒：</strong>航程較穩、不強迫下水濕身，<strong>部分年度於 10 月底進入休航</strong>，訂位務必確認 10/10 航班。</li>
+                </ul>
+              </div>
+              <div class="island-card alt">
+                <h4><span class="badge badge-sun">大孩子（14/12/9/8歲）超嗨</span> 銀海遊艇東海一日遊</h4>
+                <ul>
+                  <li><strong>出發碼頭：</strong>白沙岐頭遊客中心（約 7–8 小時）</li>
+                  <li><strong>參考價格：</strong>超值一日遊成人約 NT$ 1,200–1,450／人（浪漫之旅約 NT$ 1,100–1,400／人）</li>
+                  <li><strong>亮點：</strong>澎澎灘登島玩水上活動（或選海釣）、浮潛餵魚秀、鳥嶼合菜午餐與潮間帶尋寶</li>
+                  <li><strong>提醒：</strong>若 10/10 風浪過大，業者基於安全可能取消水上活動改以巡航＋潮間帶進行，長輩建議提前 30 分吃暈船藥。</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="day-footer-note">
+              <strong>🔊 包棟歡聚禮儀提醒：</strong>澎湖多數包棟民宿位於鄉村或住宅區，KTV 歡唱與戶外烤肉通常規定 <strong>晚上 22:00（最晚 23:00）後降低音量並關閉戶外音響</strong>。若請民宿或小滿嗜物所代訂 BBQ，記得確認烤肉架清潔規定與是否酌收清潔費（約 NT$ 300–1,000）。
+            </div>
+          </div>
+
+          <!-- Day 3 Panel -->
+          <div class="day-panel" id="panel-day3" role="tabpanel" aria-labelledby="tab-day3" hidden>
+            <div class="day-banner">
+              <h3>Day 3（10/11 週一）｜湖西摩西分海・篤行十村慢步・小吃伴手禮返航</h3>
+              <div class="day-meta">
+                <span>🕘 建議退房：09:00（行李直接上 2 台 9 人座）</span>
+                <span>🌊 必查：2027/10/11 乾潮前後 1 小時</span>
+                <span>✈️ 返程：建議 15:30–17:30 班機返松山</span>
+              </div>
+            </div>
+            <div class="timeline-list" id="timeline-day3"></div>
+            <div class="day-footer-note">
+              <strong>⚠️ 摩西分海潮汐安全提醒：</strong>步道僅在<strong>退潮前後（乾潮前後約 1 小時）</strong>開放安全通行，且每日分海時間不同。請於出發前 7 天查詢<strong>中央氣象署潮汐預報與澎管處綠燈通行旗號</strong>；若當天早上午段為漲潮紅旗，司機可彈性把摩西分海調整到 Day 2 或改走<strong>南寮古厝彩繪浮球秘境</strong>。切勿強行涉水！
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Sticky Interactive Leaflet Map -->
+        <aside class="map-pane" aria-label="互動景點地圖">
+          <div class="map-card" id="mapPanelWrapper">
+            <div class="map-header">
+              <div class="map-header-title">
+                <span aria-hidden="true">📍</span>
+                <span id="mapHeading">Day 1 路線與周邊地標</span>
+              </div>
+              <div class="map-header-actions">
+                <button type="button" class="map-action-btn" id="btnResetMap">重置全覽</button>
+                <button type="button" class="map-action-btn" id="btnToggleFs">⛶ 全螢幕放大</button>
+              </div>
+            </div>
+            <div class="map-filter-bar" aria-label="地圖圖層篩選">
+              <button type="button" class="filter-pill active" data-map-filter="day1">Day 1 北環</button>
+              <button type="button" class="filter-pill" data-map-filter="day2A">Day 2 跳島</button>
+              <button type="button" class="filter-pill" data-map-filter="day2B">Day 2 備案</button>
+              <button type="button" class="filter-pill" data-map-filter="day3">Day 3 市區湖西</button>
+              <button type="button" class="filter-pill" data-map-filter="villas">包棟民宿</button>
+              <button type="button" class="filter-pill" data-map-filter="all">全部顯示</button>
+            </div>
+            <div id="map" role="region" aria-label="澎湖行程 Leaflet 互動地圖"></div>
+            <div class="map-legend">
+              <div class="legend-dots">
+                <span class="legend-dot"><i style="background:#0284c7"></i>D1 北環</span>
+                <span class="legend-dot"><i style="background:#0d9488"></i>D2 跳島</span>
+                <span class="legend-dot"><i style="background:#7c3aed"></i>D2 備案</span>
+                <span class="legend-dot"><i style="background:#d97706"></i>D3 湖西市區</span>
+                <span class="legend-dot"><i style="background:#e11d48"></i>包棟民宿</span>
+              </div>
+              <span>※ 座標供動線參考，導航請點 Google Maps</span>
+            </div>
+            <div class="map-fs-bottom-bar">
+              <button type="button" class="map-fs-return-btn" id="btnExitFsBottom">← 返回行程清單</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Accommodations Comparison Table -->
+    <section id="villas" class="block">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">🏡 合法 14–16 人包棟民宿比較表（連住 2 晚候選）</h2>
+          <p class="section-desc">皆經交通部觀光署「臺灣旅宿網」查詢為澎湖合法登記民宿。即時平台評分因變動頻繁，均標示「待查證」並附 Google Maps 連結。</p>
+        </div>
+      </div>
+
+      <div class="note-banner">
+        <strong>👨‍👩‍👧‍👦 三代同堂選房小撇步：</strong>本次人數為 14 人（建議配置 <strong>3 間四人房 ＋ 1 間雙人房</strong>，或 5 房彈性分住）。若爸媽膝蓋不便爬樓梯，請優先選擇<strong>「陽光棕櫚渡假 Villa」（登記有電梯）</strong>，或致電其餘三間確認是否有「一樓孝親雙人房」。此外多數合法民宿響應環保不主動提供牙刷等一次性備品，訂房時請一併確認。
+      </div>
+
+      <div class="table-wrap">
+        <table id="villaTable">
+          <thead>
+            <tr>
+              <th>民宿名稱與合法編號</th>
+              <th>電梯 / 孝親友善</th>
+              <th>容納人數與亮點設施</th>
+              <th>評分 / 推薦度</th>
+              <th>預估包棟房價（台幣／晚）</th>
+              <th>位置與交通</th>
+              <th>定位與連結</th>
+            </tr>
+          </thead>
+          <tbody id="villaTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Food & BBQ Comparison Table -->
+    <section id="food" class="block">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">🦀 澎湖美食合菜、烤肉代訂與必吃小吃表</h2>
+          <p class="section-desc">涵蓋 14 人海鮮大圓桌餐廳、直送包棟 BBQ 食材業者與北環／市區排隊小吃。主觀推薦星級皆標示為「編輯推薦」。</p>
+        </div>
+      </div>
+
+      <div class="filter-chips" aria-label="美食分類篩選">
+        <button type="button" class="filter-pill active" data-food-filter="all">全部（9 間）</button>
+        <button type="button" class="filter-pill" data-food-filter="banquet">海鮮大圓桌合菜</button>
+        <button type="button" class="filter-pill" data-food-filter="bbq">包棟 BBQ 代訂</button>
+        <button type="button" class="filter-pill" data-food-filter="snack">經典小吃飲品</button>
+      </div>
+
+      <div class="table-wrap">
+        <table id="foodTable">
+          <thead>
+            <tr>
+              <th>店家名稱與必點招牌</th>
+              <th>類型 / 推薦度</th>
+              <th>安排時機與特色</th>
+              <th>營業時間與公休</th>
+              <th>14 人用餐 / 飲食提醒</th>
+              <th>定位與食記連結</th>
+            </tr>
+          </thead>
+          <tbody id="foodTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Budget Estimate + Pure CSS Bar Visualization -->
+    <section id="budget" class="block">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">💰 14 人預算試算與佔比分析（純 CSS 視覺化）</h2>
+          <p class="section-desc">基準假設：8 位成人 ＋ 14/12 歲小孩（機票全票）＋ 9/8/6/5 歲小孩（機票 75 折）。連假實際報價請依 2027 年開放預訂時之最終金額為準。</p>
+        </div>
+      </div>
+
+      <div class="budget-grid">
+        <div class="card">
+          <div class="budget-summary-box">
+            <div style="font-size:0.8rem; opacity:0.9;">14 人總預算基準估算（質感舒適型）</div>
+            <div class="big">NT$ 217,000</div>
+            <p>平均每人約 <strong>NT$ 15,500</strong>（區間 NT$ 14,364 ～ 16,829）<br>※ 若升級泳池包棟／龍蝦無菜單餐，約落在 <strong>NT$ 17,000 ～ 19,500／人</strong></p>
+          </div>
+          <div class="bar-chart" id="budgetBars" aria-label="預算項目佔比長條圖"></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>項目</th>
+                <th>計價假設說明（14 人基準）</th>
+                <th>區間估算（NT$）</th>
+                <th>基準金額</th>
+                <th>每人均攤</th>
+              </tr>
+            </thead>
+            <tbody id="budgetTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Climate, Packing & Interactive Pre-Trip Checklist -->
+    <section id="weather-prep" class="block">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">🌤️ 10 月歷史氣候、穿搭建議與互動行前清單</h2>
+          <p class="section-desc">出發前超過 10 天：以下提供<strong>中央氣象署歷史氣候統計</strong>（非即時天氣預報）。請於出發前 7–10 天回頭查看即時預報與風力。</p>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3 style="margin:0 0 6px; color:var(--ocean-900); font-size:1.05rem;">🌬️ 澎湖 10 月歷史氣候（非即時預報）</h3>
+          <div class="climate-stats">
+            <div class="climate-pill">
+              <strong>22–25°C</strong>
+              <span>平均氣溫（月均約 25.5°C）</span>
+            </div>
+            <div class="climate-pill">
+              <strong>27–29°C</strong>
+              <span>白天高溫（紫外線仍強）</span>
+            </div>
+            <div class="climate-pill">
+              <strong>≥5.4 m/s</strong>
+              <span>東北季風起・風速漸強</span>
+            </div>
+          </div>
+          <p style="font-size:0.84rem; color:var(--slate-600); margin:6px 0 10px;">
+            資料依據：中央氣象署澎湖歷史氣候統計。10 月降雨量較夏季少，但正式邁入「風季」，體感風大、早晚溫差增大，對海上船班影響顯著。
+          </p>
+          <h4 style="margin:10px 0 4px; font-size:0.92rem; color:var(--slate-900);">🧥 長輩與小孩洋蔥式穿搭＆裝備</h4>
+          <ul class="info-list">
+            <li><strong>防風薄外套必帶：</strong>每人一件連帽防風衣（尤其出海與跨海大橋風大，可避免長輩與 5–6 歲小孩著涼）。</li>
+            <li><strong>白晝防曬：</strong>短袖透氣上衣、棒球帽（加防風繩防吹飛！）、墨鏡、高係數防曬乳。</li>
+            <li><strong>潮間帶／戲水備品：</strong>小孩多備 1–2 套快乾換洗衣物、薄長毛巾、止滑膠鞋或涼鞋（保護腳底防珊瑚礁割傷）。</li>
+            <li><strong>常備藥品：</strong>暈船藥（建議開船前 30 分鐘服用）、長輩個人慢性病用藥、小孩退燒與蚊蟲藥膏。</li>
+            <li><strong>證件與現金：</strong>大人身分證、小孩健保卡／戶口名簿影本（搭機查驗必備！）；<strong>清心飲食店與傳統小吃請備足現金</strong>。</li>
+          </ul>
+          <div class="warn-banner">
+            <strong>⚡ 即時預報查詢時機：</strong>請於 <strong>2027/10/01 起（出發前 7–10 天）</strong>再至
+            <a href="https://www.cwa.gov.tw/V8/C/W/County/County.html?CID=10016" target="_blank" rel="noopener noreferrer" style="color:#881337; font-weight:700; text-decoration:underline;">中央氣象署澎湖縣預報</a>
+            確認最新陣風級數（達 7–8 級易停航）及 10/11 摩西分海潮汐時間。
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <h3 style="margin:0; color:var(--ocean-900); font-size:1.05rem;">✅ 互動式行前倒數檢查清單</h3>
+            <button type="button" class="btn-outline" id="btnResetChecklist">重置預設</button>
+          </div>
+          <p style="font-size:0.8rem; color:var(--slate-500); margin:4px 0 8px;">勾選狀態自動儲存在您的裝置瀏覽器（<code>localStorage</code>），可自行新增家族提醒事項。</p>
+          <div class="checklist-progress">
+            <div class="bar-row-head">
+              <span>準備進度</span>
+              <span id="checklistProgressText">0 / 0 完成</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" id="checklistProgressBar" style="width:0%; background:var(--teal-600);"></div>
+            </div>
+          </div>
+          <ul class="checklist-items" id="checklistItems"></ul>
+          <div class="checklist-add">
+            <input type="text" id="newChecklistInput" placeholder="新增待辦（例：確認哥哥家防風繩帽子）" maxlength="80" />
+            <button type="button" class="btn-solid" id="btnAddChecklist">＋ 新增</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer & Sources -->
+  <footer id="sources" class="site-footer">
+    <div class="container">
+      <h3>📚 資料來源與查證連結（查詢日期：2026-12-26）</h3>
+      <div class="sources-grid">
+        <div class="source-item">📅 <a href="https://www.dgpa.gov.tw/" target="_blank" rel="noopener noreferrer">行政院人事行政總處</a>｜2027（116年）國慶連假 10/9–10/11（0 補班）</div>
+        <div class="source-item">✈️ <a href="https://www.caa.gov.tw/" target="_blank" rel="noopener noreferrer">交通部民用航空局</a>｜國內線管制航線訂位與退票分級規範</div>
+        <div class="source-item">🛫 <a href="https://www.uniair.com.tw/" target="_blank" rel="noopener noreferrer">立榮航空</a> / <a href="https://www.mandarin-airlines.com/" target="_blank" rel="noopener noreferrer">華信航空</a>｜松山–澎湖票價與兒童/敬老規定</div>
+        <div class="source-item">🌤️ <a href="https://www.cwa.gov.tw/V8/C/C/Statistics/monthlymean.html" target="_blank" rel="noopener noreferrer">中央氣象署氣候統計</a> &amp; <a href="https://www.cwa.gov.tw/V8/C/M/FishPort.html" target="_blank" rel="noopener noreferrer">潮汐預報</a>｜10 月氣溫、風速與分海潮汐</div>
+        <div class="source-item">🏡 <a href="https://www.taiwanstay.net.tw/" target="_blank" rel="noopener noreferrer">交通部觀光署臺灣旅宿網</a>｜澎湖合法民宿編號（700/1399/1120/762）查證</div>
+        <div class="source-item">🏝️ <a href="https://www.penghu-nsa.gov.tw/" target="_blank" rel="noopener noreferrer">澎湖國家風景區管理處</a>｜景點資訊、摩西分海管制與餐飲資料</div>
+        <div class="source-item">🐠 <a href="https://www.phm.gov.tw/" target="_blank" rel="noopener noreferrer">澎湖生活博物館</a> &amp; 水族館營業與門票查證</div>
+        <div class="source-item">🍖 <a href="https://www.penghu880bbq.com/" target="_blank" rel="noopener noreferrer">小滿嗜物所</a>｜澎湖包棟烤肉食材直送代訂參考</div>
+      </div>
+
+      <div class="footer-meta">
+        <span><strong>2027 澎湖國慶三代大家族旅遊手冊</strong>｜檔案版本：<code>v1.0</code>（2026-12-26 初版建立）</span>
+        <span>變更紀錄：v1.0 建立完整 3 天 2 夜行程、Plan A/B 雙軌地圖、4 間合法包棟比較、9 間美食與烤肉代訂、預算視覺化與行前清單。</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Leaflet 1.9.4 JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    /* ============================================================
+       單一資料源 TRIP_DATA（驅動所有行程卡片、地圖標記、表格與導航連結）
+       ============================================================ */
+    const TRIP_DATA = {
+      meta: {
+        title: '2027 澎湖國慶三代大家族旅遊手冊',
+        version: 'v1.0',
+        updated: '2026-12-26',
+        center: [23.598, 119.585],
+        zoom: 11
+      },
+      colors: {
+        day1: '#0284c7',
+        day2A: '#0d9488',
+        day2B: '#7c3aed',
+        day3: '#d97706',
+        villas: '#e11d48',
+        transport: '#334155'
+      },
+      places: {
+        mzg: {
+          id: 'mzg', name: '澎湖機場 (MZG)', lat: 23.5687, lng: 119.6283,
+          category: 'transport', query: '澎湖機場', note: '台北松山直飛約 55 分鐘；2 台 9 人座接送機會合點。'
+        },
+        tongliang: {
+          id: 'tongliang', name: '通樑古榕 & 易家仙人掌冰', lat: 23.6579, lng: 119.5618,
+          category: 'day1', query: '易家仙人掌冰 澎湖白沙', note: '北環必停經典地標，百年榕樹遮蔭好乘涼，順吃創始仙人掌冰。'
+        },
+        bridge: {
+          id: 'bridge', name: '澎湖跨海大橋', lat: 23.6502, lng: 119.5563,
+          category: 'day1', query: '澎湖跨海大橋', note: '連接白沙與西嶼拱門地標，14 人大合照必拍（風大注意帽子防吹飛）。'
+        },
+        whale: {
+          id: 'whale', name: '小門鯨魚洞 & 小萍的店', lat: 23.6537, lng: 119.5150,
+          category: 'day1', query: '小萍的店 澎湖西嶼', note: '賞海蝕玄武岩奇景，午餐品嚐招牌小管麵線（週三公休）。'
+        },
+        erkan: {
+          id: 'erkan', name: '二崁聚落保存區 & 二崁杏仁茶', lat: 23.6012, lng: 119.5206,
+          category: 'day1', query: '二崁聚落保存區', note: '完整咾咕石古厝閩南聚落，漫步喝古法杏仁茶、二馬豆花、看二崁傳香。'
+        },
+        daguoye: {
+          id: 'daguoye', name: '大菓葉柱狀玄武岩', lat: 23.6006, lng: 119.5162,
+          category: 'day1', query: '大菓葉柱狀玄武岩', note: '壯闊六角柱狀玄武岩壁，平路免爬坡，長輩與小孩輕鬆拍大片。'
+        },
+        villaSunpalm: {
+          id: 'villaSunpalm', name: '陽光棕櫚渡假 Villa', lat: 23.5245, lng: 119.5915,
+          category: 'villas', query: '陽光棕櫚渡假Villa 澎湖', note: '澎湖縣民宿700號｜設電梯、戲水池、近山水沙灘，B 棟約 14 人。'
+        },
+        villaMianbao: {
+          id: 'villaMianbao', name: '棉寶民宿', lat: 23.5268, lng: 119.6050,
+          category: 'villas', query: '棉寶民宿 澎湖馬公', note: '澎湖縣民宿1399號（好客民宿）｜鎖港海景、5 房約 14 人、烤肉歡唱、麻將。'
+        },
+        villaYorkshire: {
+          id: 'villaYorkshire', name: '約客夏行旅', lat: 23.5495, lng: 119.6120,
+          category: 'villas', query: '約客夏行旅 澎湖', note: '澎湖縣民宿1120號｜16 人北歐風獨棟、近機場、KTV＋電動麻將。'
+        },
+        villaXiayizhan: {
+          id: 'villaXiayizhan', name: '夏一棧民宿', lat: 23.5325, lng: 119.6005,
+          category: 'villas', query: '夏一棧民宿 澎湖', note: '澎湖縣民宿762號｜4 房 14–18 人、戶外烤肉＋KTV＋麻將桌遊。'
+        },
+        adong: {
+          id: 'adong', name: '阿東海鮮餐廳', lat: 23.5668, lng: 119.5750,
+          category: 'day1', query: '阿東海鮮餐廳 澎湖', note: '外燴辦桌起家，擅長 14 人澎湃海鮮大合菜（近三號港）。'
+        },
+        longxing: {
+          id: 'longxing', name: '龍星餐廳', lat: 23.5680, lng: 119.5665,
+          category: 'day1', query: '龍星餐廳 澎湖馬公', note: '民國 83 年老字號宴席餐廳，備包廂，可依長輩與小孩口味配菜。'
+        },
+        qingxin: {
+          id: 'qingxin', name: '清心飲食店', lat: 23.5973, lng: 119.5177,
+          category: 'day1', query: '清心飲食店 澎湖西嶼', note: '西嶼傳奇野生海鮮名店，香酥炸大蝦必點；提醒僅收現金。'
+        },
+        xiaoman: {
+          id: 'xiaoman', name: '小滿嗜物所（BBQ 食材直送）', lat: 23.5695, lng: 119.5720,
+          category: 'day2A', query: '小滿嗜物所 澎湖', note: '提供澎湖鮮蚵、小卷、串燒肉品烤肉組冷凍分裝直送包棟民宿。'
+        },
+        shagang: {
+          id: 'shagang', name: '沙港碼頭（晶翔號出發）', lat: 23.6114, lng: 119.6228,
+          category: 'day2A', query: '澎湖沙港碼頭 晶翔號', note: '晶翔號一日漁夫體驗報到處，航程較穩、親子與長輩友善。'
+        },
+        yuanbei: {
+          id: 'yuanbei', name: '員貝嶼（玄武岩巡航）', lat: 23.6510, lng: 119.6350,
+          category: 'day2A', query: '員貝嶼 澎湖', note: '欣賞百褶裙柱狀玄武岩、石筆石硯文房四寶地景。'
+        },
+        niaoyu: {
+          id: 'niaoyu', name: '鳥嶼（潮間帶與午餐）', lat: 23.6620, lng: 119.6620,
+          category: 'day2A', query: '鳥嶼 澎湖', note: '東海人口中繼島，登島午餐、抱礅潮間帶抓魚尋寶。'
+        },
+        qitou: {
+          id: 'qitou', name: '岐頭遊客中心（銀海遊艇出發）', lat: 23.6458, lng: 119.6042,
+          category: 'day2A', query: '岐頭遊客中心 澎湖', note: '銀海遊艇東海一日遊報到點，可加選澎澎灘水上活動。'
+        },
+        aquarium: {
+          id: 'aquarium', name: '澎湖水族館', lat: 23.6562, lng: 119.6047,
+          category: 'day2B', query: '澎湖水族館', note: '強風室內首選！09:00–17:00，海底隧道、觸摸池、大洋池餵食秀。'
+        },
+        museum: {
+          id: 'museum', name: '澎湖生活博物館', lat: 23.5707, lng: 119.5806,
+          category: 'day2B', query: '澎湖生活博物館', note: '09:00–17:00（週三休，最後入館 16:30），全票 $80，看石滬與討海常民史。'
+        },
+        pier3: {
+          id: 'pier3', name: '澎澄 Pier 3 三號港（星探索）', lat: 23.5648, lng: 119.5705,
+          category: 'day2B', query: '三號港 Pier3 澎湖', note: '大孩子可玩 Go Star 星探索極限運動場，長輩悠閒逛街喝咖啡。'
+        },
+        moses: {
+          id: 'moses', name: '奎壁山摩西分海', lat: 23.5974, lng: 119.6718,
+          category: 'day3', query: '奎壁山摩西分海 澎湖', note: '免門票！限退潮乾潮前後約 1 小時安全通行，務必查當日潮汐表。'
+        },
+        nanliao: {
+          id: 'nanliao', name: '南寮古厝（彩繪浮球秘境）', lat: 23.5880, lng: 119.6622,
+          category: 'day3', query: '南寮古厝 澎湖', note: '摩西分海漲潮備案，繽紛海洋浮球裝置與咾咕石古宅超好拍。'
+        },
+        duxing: {
+          id: 'duxing', name: '篤行十村眷村文化園區', lat: 23.5647, lng: 119.5600,
+          category: 'day3', query: '篤行十村 澎湖', note: '全台最老眷村，張雨生與潘安邦紀念館、文創小店好散步。'
+        },
+        oldstreet: {
+          id: 'oldstreet', name: '中央老街・四眼井・天后宮', lat: 23.5653, lng: 119.5641,
+          category: 'day3', query: '澎湖中央老街 四眼井', note: '購買黑糖糕、干貝醬伴手禮，順嚐藥膳蛋與古街風華。'
+        },
+        yuguan: {
+          id: 'yuguan', name: '玉冠嫩仙草', lat: 23.5674, lng: 119.5656,
+          category: 'day3', query: '玉冠嫩仙草 澎湖', note: '澎湖必吃仙草冰磚剉冰！僅外帶，10:00–22:00（週三公休）。'
+        },
+        liulemon: {
+          id: 'liulemon', name: '劉正港檸檬汁（中正店）', lat: 23.5658, lng: 119.5653,
+          category: 'day3', query: '劉正港檸檬汁 中正店 澎湖', note: '老字號解膩飲品，也有風茹茶與仙人掌汁。'
+        }
+      },
+      itineraries: {
+        day1: {
+          label: 'Day 1 北環路線與海鮮合菜',
+          color: '#0284c7',
+          stops: [
+            { placeId: 'mzg', time: '08:30–09:15', title: '抵達澎湖機場 (MZG)｜2 台 9 人座接機', desc: '台北松山早班機直飛約 55 分鐘，司機於機場迎賓並裝載 14 人大行李，車內分車（每車 7 人）寬敞舒適。', tip: '建議先與司機約定「先回民宿寄放行李」或直接隨車走北環（大行李放後車廂更省時）。' },
+            { placeId: 'tongliang', time: '10:00–10:45', title: '通樑古榕 ＆ 易家仙人掌冰', desc: '百年榕樹形成天然遮陽棚，長輩在樹下吹海風休息；小孩搶先品嚐澎湖招牌酸甜仙人掌冰（創始店）。', tip: '易家仙人掌冰營業時間 08:30–18:00，全年無休。' },
+            { placeId: 'bridge', time: '10:50–11:15', title: '澎湖跨海大橋（14 人家族大合照）', desc: '於拱門地標拍攝三代同堂出發大合照，遠眺吼門水道壯闊海流。', tip: '10 月橋頭風勢較強，提醒長輩與小孩顧好帽子與眼鏡。' },
+            { placeId: 'whale', time: '11:30–13:15', title: '小門鯨魚洞 ＆ 小萍的店（小管麵線午餐）', desc: '沿平緩步道遠眺柱狀玄武岩與海蝕門鯨魚洞，午餐享用熱呼呼的鮮甜小管麵線與小管絲瓜麵線。', tip: '小萍的店 08:00–17:00（週三公休）；14 人尖峰時段建議分兩批入座或致電預留座位。' },
+            { placeId: 'erkan', time: '13:45–15:00', title: '二崁聚落保存區 ＆ 二崁杏仁茶', desc: '台灣第一個傳統聚落保存區，穿梭咾咕石古厝與紅磚窗櫺，喝古法手工研磨杏仁茶（不敢喝杏仁可選海石花）、吃二馬豆花。', tip: '聚落 24 小時免門票，店家約 09:00–17:00；石板路平坦好走，但嬰兒車/長輩留意門檻。' },
+            { placeId: 'daguoye', time: '15:10–15:45', title: '大菓葉柱狀玄武岩', desc: '車停旁邊即可近距離仰望壯觀的六角玄武岩柱群，完全免爬坡，老少咸宜拍美照。', tip: '若前一日下過雨，前方窪地還會出現倒影奇景。' },
+            { placeId: 'villaSunpalm', time: '16:30–18:00', title: '入住 14–16 人合法包棟民宿小憩', desc: '辦理 Check-in、分配房型（優先安排爸媽一樓房或電梯樓層），讓長輩與 5 歲幼童午休充電。', tip: '地圖上暫以陽光棕櫚渡假 Villa 為代表點，實際依最終訂定之包棟位置調整。' },
+            { placeId: 'adong', time: '18:30–20:30', title: '晚餐：阿東海鮮餐廳（或龍星餐廳）14 人大圓桌', desc: '享用澎湃辦桌系海鮮合菜：生魚片/沙拉小管冷盤、龍蝦三明治、花枝蝦餅、蒜泥鮮蚵冬粉、絲瓜丸子湯！', tip: '14 人屬於大型桌菜，務必提前 1–2 週電話預約並請餐廳依長輩與小孩口味配菜。' }
+          ]
+        },
+        day2A: {
+          label: 'Day 2 Plan A：東海生態跳島',
+          color: '#0d9488',
+          stops: [
+            { placeId: 'villaSunpalm', time: '08:00–08:30', title: '包棟民宿早餐 ＆ 整裝出發', desc: '享用民宿準備的早餐（或在地早點），檢查防風外套、暈船藥、換洗衣物與防滑潮間帶膠鞋。', tip: '會暈船的長輩與小孩請於登船前 30 分鐘服用暈船藥。' },
+            { placeId: 'shagang', time: '08:45–09:15', title: '沙港碼頭報到（晶翔號）／或岐頭遊客中心（銀海）', desc: '2 台 9 人座接送全團至碼頭（約 20–25 分鐘）。若選擇晶翔號由沙港出發；若大孩子想玩水上活動則前往岐頭搭銀海遊艇。', tip: '出發前 1–2 天務必向船家核對東北季風海象與是否正常開航；停航即啟動 Plan B。' },
+            { placeId: 'yuanbei', time: '09:30–11:30', title: '員貝嶼巡航・海釣與拉蟹網體驗', desc: '船上遠眺員貝後山「百褶裙」柱狀玄武岩與文房四寶地景；體驗趣味手線海釣與拉起漁夫蟹網。', tip: '海上風較涼但紫外線強，請大人小孩戴防風帽＋穿防風薄外套。' },
+            { placeId: 'niaoyu', time: '11:45–15:30', title: '鳥嶼／沙港在地海鮮午餐 ＆ 潮間帶抱礅體驗', desc: '中午享用漁村合菜（六菜一湯），午後配合退潮由專業嚮導帶領體驗傳統「抱礅」堆石抓魚、找海膽與海參（小孩超愛！）。', tip: '不想下水的長輩可在岸邊陰涼處休息看海、拍照，完全不勉強。' },
+            { placeId: 'villaSunpalm', time: '16:15–17:45', title: '返抵包棟民宿・沖洗午休與點心', desc: '專車接回民宿，全員輪流沖洗換乾爽衣服，爸媽泡茶聊天休息，準備迎接晚上重頭戲！', tip: '可順請 9 人座司機沿途買回冰飲與啤酒放進大冰箱。' },
+            { placeId: 'xiaoman', time: '18:00–21:30', title: '重頭戲：庭院 14 人海陸 BBQ 派對 ＋ 客廳歡唱', desc: '透過「小滿嗜物所」或民宿合作廠商直送澎湖鮮蚵、小卷、串燒肉品與烤肉組，三家人圍坐大烤大聊，飯後客廳麻將、KTV、桌遊同樂。', tip: '提醒於 22:00 後降低音量、關閉戶外音響，遵守社區安寧規範並確認烤後清潔細節。' }
+          ]
+        },
+        day2B: {
+          label: 'Day 2 Plan B：強風室內備案',
+          color: '#7c3aed',
+          stops: [
+            { placeId: 'villaSunpalm', time: '08:45–09:15', title: '免趕船・悠閒起床早餐後出發', desc: '若遇 10 月東北季風強陣風停航，不用急著出門，悠閒享受包棟慢晨後搭 2 台 9 人座輕鬆出發。', tip: '原訂船費全額免責退費（預訂前先確認業者氣象取消退費條款）。' },
+            { placeId: 'aquarium', time: '09:45–11:45', title: '澎湖水族館（海底隧道 ＆ 大洋池餵食秀）', desc: '100% 室內吹冷氣避風！看夢幻海底隧道、觸摸池生態體驗，以及定時大洋池餵食秀與魚魚啄菜球秀。', tip: '每日 09:00–17:00｜全票 $300、學生 $210、65+ 敬老 $150、6 歲以下免費（線上購票約 $250–294）。' },
+            { placeId: 'longxing', time: '12:15–13:45', title: '午餐：龍星餐廳（馬公市區宴席合菜）', desc: '老字號宴會餐廳，備舒適包廂。必點紅蟳麵疙瘩、黃金米苔目、肉絲炒檳榔花與各式鮮魚料理。', tip: '11:00/11:30–14:00；可依 14 人長輩與小孩飲食習慣彈性配菜。' },
+            { placeId: 'museum', time: '14:00–15:30', title: '澎湖生活博物館（澎博館）', desc: '室內大型造景與互動展示澎湖傳統討海、石滬文化與庶民生活史，寓教於樂又好避風。', tip: '09:00–17:00（每週三休館，最後入館 16:30）｜全票 $80，6 歲以下免費。' },
+            { placeId: 'pier3', time: '15:45–17:30', title: '澎澄 Pier 3 三號港（星探索 ＆ 免稅咖啡）', desc: '14/12/9/8 歲大孩子可在室內「Go Star 星探索」極限運動場徹底放電；爸媽與幼童逛免稅商場、喝咖啡休息。', tip: '星探索需著運動鞋與襪子，現場或線上預訂時段更省時。' },
+            { placeId: 'xiaoman', time: '18:00–21:30', title: '返回包棟民宿・庭院 BBQ 派對照常舉辦', desc: '若戶外風大可於民宿有遮雨棚區／騎樓或室內電烤盤享用餐點，小滿嗜物所食材照常直送開吃！', tip: '晚上 22:00 後降低音量，三代家人繼續在客廳打牌、KTV、聊生活。' }
+          ]
+        },
+        day3: {
+          label: 'Day 3 湖西摩西分海與市區小吃',
+          color: '#d97706',
+          stops: [
+            { placeId: 'villaSunpalm', time: '08:30–09:15', title: '包棟早餐 ＆ 退房搬行李上 9 人座', desc: '確認遺留物品、充電線與小孩玩偶後退房，14 人行李直接交給 2 台 9 人座專車隨行。', tip: '若預計買干貝醬等伴手禮，提醒易碎液體類要確實託運。' },
+            { placeId: 'moses', time: '09:45–10:45', title: '奎壁山摩西分海（限退潮安全通行）', desc: '免門票自然奇景！海水退去時露出一條蜿蜒礫石步道直通赤嶼，全家攜手踏浪拍照。', tip: '出發前必查 2027/10/11 乾潮前後 1 小時時段！若遇漲潮紅旗，立刻改走下方「南寮古厝」。' },
+            { placeId: 'nanliao', time: '10:50–11:30', title: '順遊／漲潮備案：南寮古厝（彩繪浮球秘境）', desc: '繽紛廢棄漁業浮球掛滿傳統咾咕石巷弄，充滿童趣又避風，小孩與爸媽都拍到停不下來。', tip: '免費開放，平緩村落巷弄，請放低音量尊重當地居民。' },
+            { placeId: 'duxing', time: '11:50–12:40', title: '篤行十村眷村文化園區', desc: '全台最老眷村聚落，走訪張雨生與潘安邦紀念館、文創咖啡店，長輩重溫懷舊時光、小孩看復古牆繪。', tip: '園區免門票、步道平緩，拍照遮蔭處多。' },
+            { placeId: 'oldstreet', time: '12:50–13:50', title: '中央老街・四眼井・天后宮 ＆ 伴手禮採買', desc: '漫步澎湖最古老街道，採購現出爐黑糖糕、干貝醬、花生酥與鹹餅，順吃乾益堂藥膳蛋。', tip: '連假熱門伴手禮建議提前電話預留，省去排隊時間。' },
+            { placeId: 'yuguan', time: '13:55–14:30', title: '玉冠嫩仙草 ＆ 劉正港檸檬汁（小吃掃街）', desc: '外帶一碗絲滑仙草冰磚剉冰（配芋圓地瓜圓珍珠），再配一杯酸甜劉正港檸檬汁或風茹茶清爽解渴！', tip: '玉冠嫩仙草 10:00–22:00（週三休、僅外帶）；劉正港中正店 09:30–22:30。' },
+            { placeId: 'mzg', time: '14:45–16:00', title: '2 台 9 人座送機 → 澎湖機場返航松山', desc: '建議班機起飛前 60–75 分鐘抵達辦理報到與行李託運（伴手禮紙箱建議打包好），平安滿載返回台北！', tip: '國慶連假返程機票限當日當班次有效，務必預留充裕送機時間以免錯過。' }
+          ]
+        }
+      },
+      villas: [
+        {
+          placeId: 'villaSunpalm',
+          name: '陽光棕櫚渡假 Villa',
+          license: '澎湖縣民宿700號',
+          elevator: '✅ 館內設有電梯',
+          elevatorBadge: 'badge-emerald',
+          capacity: 'B 棟約 14 人（另有大棟）｜5 房格局',
+          features: '純白希臘風、戶外戲水／兒童泳池、渡假庭院、可安排烤肉歡聚（細節請確認）',
+          rating: '即時評分待查證（編輯推薦：長輩與幼童首選）',
+          price: '約 NT$ 18,000 起／晚（B 棟參考價，國慶連假另計）',
+          location: '馬公市五德里雞母塢227號｜近山水沙灘（車程 1–2 分）'
+        },
+        {
+          placeId: 'villaMianbao',
+          name: '棉寶民宿',
+          license: '澎湖縣民宿1399號（好客民宿）',
+          elevator: '⚠️ 電梯待向業者確認',
+          elevatorBadge: 'badge-sun',
+          capacity: '約 14 人包棟｜總房數 5 間',
+          features: '海景視野、烤肉歡唱、電動麻將、客廳與廚房、附贈早餐',
+          rating: '即時評分待查證（編輯推薦：14 人剛剛好＋好客認證）',
+          price: '待查證（連假報價請直接洽民宿確認）',
+          location: '馬公市鎖港里1932之3號｜近鎖港與山水沙灘'
+        },
+        {
+          placeId: 'villaYorkshire',
+          name: '約客夏行旅',
+          license: '澎湖縣民宿1120號',
+          elevator: '❌ 無電梯（請先問 1 樓房型）',
+          elevatorBadge: 'badge-slate',
+          capacity: '約 16 人獨棟包棟｜101/102 等二至四人房',
+          features: '北歐風設計別墅、寬敞客廳與廚房、KTV 歡唱設備、電動麻將桌',
+          rating: '即時評分待查證（編輯推薦：近機場＋質感高）',
+          price: '約 NT$ 15,000 – 25,000／晚（視淡旺季與平假日）',
+          location: '馬公市興仁里双頭掛221之1號｜近機場、隘門沙灘與市區'
+        },
+        {
+          placeId: 'villaXiayizhan',
+          name: '夏一棧民宿',
+          license: '澎湖縣民宿762號',
+          elevator: '❌ 無電梯（一般透天厝型態）',
+          elevatorBadge: 'badge-slate',
+          capacity: '14–18 人包棟｜總房數 4 間（2–4 人房）',
+          features: '獨立廚房、戶外烤肉場地、KTV 歡唱、麻將桌遊設備',
+          rating: '即時評分待查證（編輯推薦：空間彈性大）',
+          price: '約 NT$ 16,000 – 26,000／晚（視人數與季節浮動）',
+          location: '馬公市鐵線里鐵線尾69之1號｜環境清幽近山水方向'
+        }
+      ],
+      foods: [
+        {
+          placeId: 'adong', type: 'banquet', typeLabel: '海鮮大圓桌',
+          name: '阿東海鮮餐廳', mustOrder: '海鮮冷盤（生蚵/沙拉小管）、龍蝦三明治、花枝蝦餅、蒜泥鮮蚵冬粉',
+          rating: '編輯推薦 ★★★★★（辦桌高 CP）',
+          timing: 'Day 1 晚餐首選｜外燴辦桌起家，近三號港與南海遊客中心',
+          hours: '11:00–14:00／17:00–21:00（無特定公休）',
+          note: '電話 06-9276683；14 人請提前預約兩桌或大圓桌並先確認預算配菜。生食可提前請店家改熟食。'
+        },
+        {
+          placeId: 'longxing', type: 'banquet', typeLabel: '海鮮大圓桌',
+          name: '龍星餐廳', mustOrder: '紅蟳麵疙瘩、黃金米苔目、龍蝦三明治、肉絲炒檳榔花',
+          rating: '編輯推薦 ★★★★☆（體面包廂）',
+          timing: 'Day 1 晚餐或 Day 2 Plan B 午餐｜民國 83 年老字號宴席',
+          hours: '11:00/11:30–14:00／17:00/17:30–21:00（無固定公休）',
+          note: '電話 06-9273399；備有包廂，可告知有長輩與 5–14 歲小孩請主廚彈性配菜。'
+        },
+        {
+          placeId: 'qingxin', type: 'banquet', typeLabel: '海鮮大圓桌',
+          name: '清心飲食店', mustOrder: '香酥炸大蝦（每人限點 1 隻）、生海膽、清蒸石斑、南瓜炒米粉',
+          rating: '編輯推薦 ★★★★★（西嶼傳奇）',
+          timing: 'Day 1 晚餐備選（北環結束順路）｜野生海鮮老店',
+          hours: '10:00–19:30（午間無休；最後點餐前入場）',
+          note: '電話 06-9981128｜⚠️ 僅收現金，請備足紙鈔；14 人務必提早訂位確認大桌。'
+        },
+        {
+          placeId: 'xiaoman', type: 'bbq', typeLabel: '包棟 BBQ 代訂',
+          name: '小滿嗜物所', mustOrder: '澎湖鮮蚵、小卷、串燒肉品與客製多人烤肉包套組合',
+          rating: '編輯推薦 ★★★★★（省時直送）',
+          timing: 'Day 2 傍晚民宿庭院 BBQ 派對｜一站式冷凍分裝外送',
+          hours: '採線上預訂配送（LINE @601dkvkm／0933-981869）',
+          note: '亦可同步洽詢預訂之包棟民宿配合代訂，確認烤肉架借用與環保清潔費規定。'
+        },
+        {
+          placeId: 'whale', type: 'snack', typeLabel: '在地小吃',
+          name: '小萍的店', mustOrder: '小管麵線、小管絲瓜麵線（附贈小管醬／小魚乾醬）',
+          rating: '編輯推薦 ★★★★☆（北環必吃）',
+          timing: 'Day 1 午餐｜鯨魚洞旁超人氣在地小吃',
+          hours: '08:00–17:00（每週三公休）',
+          note: '辣味小管醬可自行斟酌，小孩吃原味鮮甜麵線就很棒；連假建議避開 12:30 尖峰。'
+        },
+        {
+          placeId: 'tongliang', type: 'snack', typeLabel: '冰品甜點',
+          name: '易家仙人掌冰', mustOrder: '招牌紫紅仙人掌冰沙甜筒',
+          rating: '編輯推薦 ★★★★☆（創始地標）',
+          timing: 'Day 1 上午｜通樑古榕與跨海大橋旁停靠站',
+          hours: '08:30–18:00（全年無休）',
+          note: '仙人掌果汁染色力強，提醒 5–6 歲小孩吃冰小心滴到淺色衣物。'
+        },
+        {
+          placeId: 'erkan', type: 'snack', typeLabel: '古早飲品',
+          name: '二崁杏仁茶', mustOrder: '古法研磨杏仁茶、清涼海石花',
+          rating: '編輯推薦 ★★★★☆（濃醇古味）',
+          timing: 'Day 1 午後｜二崁聚落古厝散步點心',
+          hours: '09:30/10:00–17:00/17:30（依現場公告）',
+          note: '不敢喝杏仁味的家長或小孩可直接改點清爽海石花凍飲。'
+        },
+        {
+          placeId: 'yuguan', type: 'snack', typeLabel: '冰品甜點',
+          name: '玉冠嫩仙草', mustOrder: '翡翠嫩仙草綜合冰（仙草冰磚＋芋圓/地瓜圓/珍珠）',
+          rating: '編輯推薦 ★★★★★（排隊名店）',
+          timing: 'Day 3 午後｜馬公市區必吃消暑甜點',
+          hours: '10:00–22:00（每週三公休；11–2 月淡季常休）',
+          note: '⚠️ 僅提供外帶，14 人建議推派 1–2 人點單打包回專車或陰涼處分享。'
+        },
+        {
+          placeId: 'liulemon', type: 'snack', typeLabel: '在地飲品',
+          name: '劉正港檸檬汁', mustOrder: '招牌檸檬汁、風茹茶、仙人掌汁',
+          rating: '編輯推薦 ★★★★☆（酸甜解膩）',
+          timing: 'Day 3 午後｜逛街採買伴手禮最佳涼飲',
+          hours: '中正店 09:30–22:30／中華店 08:30–22:00',
+          note: '無咖啡因的風茹茶適合長輩；檸檬汁酸甜度剛剛好，建議當日飲用風味最佳。'
+        }
+      ],
+      budget: [
+        { label: '台北松山 ⇄ 澎湖來回機票', desc: '10 位全票（含 14/12 歲）× $4,250 ＋ 4 位兒童 75 折 × $3,200（※ 若 2 位長輩滿 65 歲敬老 5 折可再省約 $4,250）', min: 55300, max: 55300, mid: 55300, color: '#0284c7' },
+        { label: '14–16 人合法質感包棟（2 晚）', desc: '約 NT$ 22,000–26,000／晚（國慶連假估價，免換宿連住 2 晚）', min: 44000, max: 52000, mid: 48000, color: '#e11d48' },
+        { label: '2 台 9 人座商務包車（3 天含司機）', desc: '每台 8 小時約 $6,500–8,000；含油資與接送機（未含自願司機小費）', min: 40000, max: 46000, mid: 43000, color: '#0369a1' },
+        { label: '海鮮大圓桌・庭院 BBQ・小吃飲品', desc: 'Day 1 大合菜約 $10,000 ＋ Day 2 BBQ 代訂約 $12,000 ＋ 午餐小吃飲料約 $20,000', min: 38000, max: 48000, mid: 42000, color: '#d97706' },
+        { label: 'Day 2 東海跳島一日遊（含午餐）', desc: '晶翔號/銀海平均 $1,100–1,450／人（若改 Plan B 室內館門票省超過 $12,000）', min: 15400, max: 20300, mid: 17500, color: '#0d9488' },
+        { label: '旅平險・小費・備品與預備金', desc: '14 人旅遊平安險、暈船藥、司機小費與臨時採購備用金', min: 8400, max: 14000, mid: 11200, color: '#64748b' }
+      ],
+      defaultChecklist: [
+        { id: 'c1', text: '2027/06–07 月：鎖定並預訂 14–16 人合法包棟民宿（確認電梯／1 樓孝親房與 22:00 音量規定）', done: false },
+        { id: 'c2', text: '2027/07 月底前：彙整 14 人姓名、身分證字號、出生日期給 4 組搶票大人', done: false },
+        { id: 'c3', text: '2027/08 上旬 09:00：同步搶訂 2027/10/09–10/11 國慶管制航線機票（或確認旅行社機位）', done: false },
+        { id: 'c4', text: '出發前 1–2 個月：預訂 2 台 9 人座商務包車（確認 Day 1/3 行李空間與接送機時間）', done: false },
+        { id: 'c5', text: '出發前 1 個月：預訂 Day 2 東海跳島（晶翔號／銀海）並確認東北季風停航全額退費條款', done: false },
+        { id: 'c6', text: '出發前 2–3 週：電話預訂阿東／龍星／清心 14 人大桌合菜，以及小滿嗜物所 BBQ 食材直送', done: false },
+        { id: 'c7', text: '出發前 7–10 天：查證中央氣象署澎湖風力預報與 2027/10/11 摩西分海乾潮通行時段', done: false },
+        { id: 'c8', text: '出發前 3 天：提醒全家攜帶身分證／健保卡、防風連帽外套、防風繩帽、止滑膠鞋與暈船藥', done: false }
+      ]
+    };
+
+    /* ============================================================
+       公用 URL 編碼與輔助函式（全部嚴格使用 encodeURIComponent）
+       ============================================================ */
+    function gmapsUrl(query) {
+      return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query);
+    }
+
+    function ytUrl(query) {
+      return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query + ' 澎湖 食記');
+    }
+
+    function formatCurrency(num) {
+      return 'NT$ ' + num.toLocaleString('zh-TW');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /* ============================================================
+       狀態變數
+       ============================================================ */
+    let currentDay = 'day1';
+    let currentDay2Plan = 'planA';
+    let currentMapFilter = 'day1';
+    let map = null;
+    let markersLayer = null;
+    let routeLineLayer = null;
+    let activeMarkerMap = {};
+    let isLeafletReady = false;
+    let isMapFullscreen = false;
+
+    /* ============================================================
+       渲染：每日行程時間軸
+       ============================================================ */
+    function renderTimeline(containerId, itineraryKey, badgeColor) {
+      const container = document.getElementById(containerId);
+      const data = TRIP_DATA.itineraries[itineraryKey];
+      if (!container || !data) return;
+
+      container.innerHTML = data.stops.map((stop, idx) => {
+        const place = TRIP_DATA.places[stop.placeId];
+        const num = idx + 1;
+        const mapSearch = place ? gmapsUrl(place.query) : gmapsUrl(stop.title + ' 澎湖');
+        const tipHtml = stop.tip ? `<div class="stop-tip">💡 ${escapeHtml(stop.tip)}</div>` : '';
+
+        return `
+          <article class="stop-card" data-place-id="${escapeHtml(stop.placeId)}" data-stop-key="${itineraryKey}-${idx}">
+            <div class="stop-num" style="background:${badgeColor};" aria-label="第 ${num} 站">${num}</div>
+            <div>
+              <div class="stop-top">
+                <span class="stop-time">🕒 ${escapeHtml(stop.time)}</span>
+                <span style="font-size:0.75rem; color:var(--slate-500); font-weight:600;">${place ? escapeHtml(place.name) : ''}</span>
+              </div>
+              <h4 class="stop-title">${escapeHtml(stop.title)}</h4>
+              <p class="stop-desc">${escapeHtml(stop.desc)}</p>
+              ${tipHtml}
+              <div class="stop-actions">
+                <button type="button" class="btn-chip primary" onclick="focusPlace('${escapeHtml(stop.placeId)}', '${itineraryKey}')">📍 在地圖定位</button>
+                <a class="btn-chip" href="${mapSearch}" target="_blank" rel="noopener noreferrer">🧭 Google Maps</a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderAllTimelines() {
+      renderTimeline('timeline-day1', 'day1', TRIP_DATA.colors.day1);
+      const d2Key = currentDay2Plan === 'planA' ? 'day2A' : 'day2B';
+      const d2Color = currentDay2Plan === 'planA' ? TRIP_DATA.colors.day2A : TRIP_DATA.colors.day2B;
+      renderTimeline('timeline-day2', d2Key, d2Color);
+      renderTimeline('timeline-day3', 'day3', TRIP_DATA.colors.day3);
+    }
+
+    /* ============================================================
+       渲染：合法包棟民宿比較表
+       ============================================================ */
+    function renderVillaTable() {
+      const tbody = document.getElementById('villaTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = TRIP_DATA.villas.map(v => {
+        const place = TRIP_DATA.places[v.placeId];
+        return `
+          <tr>
+            <td>
+              <div class="cell-title">${escapeHtml(v.name)}</div>
+              <span class="badge badge-ocean">${escapeHtml(v.license)}</span>
+            </td>
+            <td><span class="badge ${v.elevatorBadge}">${escapeHtml(v.elevator)}</span></td>
+            <td>
+              <strong>${escapeHtml(v.capacity)}</strong>
+              <div class="cell-sub">${escapeHtml(v.features)}</div>
+            </td>
+            <td>${escapeHtml(v.rating)}</td>
+            <td><strong>${escapeHtml(v.price)}</strong></td>
+            <td>${escapeHtml(v.location)}</td>
+            <td>
+              <div class="cell-links">
+                <button type="button" class="btn-chip primary" onclick="focusPlace('${escapeHtml(v.placeId)}', 'villas', true)">📍 地圖</button>
+                <a class="btn-chip" href="${gmapsUrl(place ? place.query : v.name + ' 澎湖')}" target="_blank" rel="noopener noreferrer">🗺️ Maps 評分</a>
+                <a class="btn-chip" href="${gmapsUrl('澎湖 ' + v.name + ' 訂房')}" target="_blank" rel="noopener noreferrer">🔗 查訂房</a>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /* ============================================================
+       渲染：美食與 BBQ 比較表（含分類篩選）
+       ============================================================ */
+    function renderFoodTable(filterType) {
+      const tbody = document.getElementById('foodTableBody');
+      if (!tbody) return;
+      const list = filterType === 'all'
+        ? TRIP_DATA.foods
+        : TRIP_DATA.foods.filter(f => f.type === filterType);
+
+      tbody.innerHTML = list.map(f => {
+        const place = TRIP_DATA.places[f.placeId];
+        const badgeCls = f.type === 'banquet' ? 'badge-ocean' : (f.type === 'bbq' ? 'badge-coral' : 'badge-sun');
+        return `
+          <tr>
+            <td>
+              <div class="cell-title">${escapeHtml(f.name)}</div>
+              <div class="cell-sub">必點：${escapeHtml(f.mustOrder)}</div>
+            </td>
+            <td>
+              <span class="badge ${badgeCls}">${escapeHtml(f.typeLabel)}</span>
+              <div class="cell-sub">${escapeHtml(f.rating)}</div>
+            </td>
+            <td>${escapeHtml(f.timing)}</td>
+            <td>${escapeHtml(f.hours)}</td>
+            <td>${escapeHtml(f.note)}</td>
+            <td>
+              <div class="cell-links">
+                <button type="button" class="btn-chip primary" onclick="focusPlace('${escapeHtml(f.placeId)}', 'all', true)">📍 地圖</button>
+                <a class="btn-chip" href="${gmapsUrl(place ? place.query : f.name + ' 澎湖')}" target="_blank" rel="noopener noreferrer">Maps</a>
+                <a class="btn-chip" href="${ytUrl(f.name)}" target="_blank" rel="noopener noreferrer">▶ YouTube 食記</a>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /* ============================================================
+       渲染：預算表與純 CSS 長條圖（無 Chart.js）
+       ============================================================ */
+    function renderBudget() {
+      const totalMid = TRIP_DATA.budget.reduce((sum, item) => sum + item.mid, 0);
+      const totalMin = TRIP_DATA.budget.reduce((sum, item) => sum + item.min, 0);
+      const totalMax = TRIP_DATA.budget.reduce((sum, item) => sum + item.max, 0);
+
+      const barsEl = document.getElementById('budgetBars');
+      if (barsEl) {
+        barsEl.innerHTML = TRIP_DATA.budget.map(item => {
+          const pct = Math.round((item.mid / totalMid) * 1000) / 10;
+          return `
+            <div>
+              <div class="bar-row-head">
+                <span>${escapeHtml(item.label)}</span>
+                <span>${formatCurrency(item.mid)}（${pct}%）</span>
+              </div>
+              <div class="bar-track" role="img" aria-label="${escapeHtml(item.label)} 佔比 ${pct}%">
+                <div class="bar-fill" style="width:${pct}%; background:${item.color};"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const tbody = document.getElementById('budgetTableBody');
+      if (tbody) {
+        const rowsHtml = TRIP_DATA.budget.map(item => {
+          const rangeText = item.min === item.max
+            ? formatCurrency(item.min)
+            : `${item.min.toLocaleString('zh-TW')} ～ ${item.max.toLocaleString('zh-TW')}`;
+          return `
+            <tr>
+              <td><strong>${escapeHtml(item.label)}</strong></td>
+              <td>${escapeHtml(item.desc)}</td>
+              <td>${rangeText}</td>
+              <td><strong>${formatCurrency(item.mid)}</strong></td>
+              <td>${formatCurrency(Math.round(item.mid / 14))}</td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.innerHTML = rowsHtml + `
+          <tr style="background:#e0f2fe; font-weight:800; color:#0c4a6e;">
+            <td colspan="2">14 人總計估算</td>
+            <td>${totalMin.toLocaleString('zh-TW')} ～ ${totalMax.toLocaleString('zh-TW')}</td>
+            <td>${formatCurrency(totalMid)}</td>
+            <td>${formatCurrency(Math.round(totalMid / 14))}</td>
+          </tr>
+        `;
+      }
+    }
+
+    /* ============================================================
+       互動式行前檢查清單（localStorage 持久化）
+       ============================================================ */
+    const CHECKLIST_STORAGE_KEY = 'penghu2027_checklist_v1';
+
+    function loadChecklist() {
+      try {
+        const raw = localStorage.getItem(CHECKLIST_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {
+        // 忽略無痕模式或存取限制錯誤
+      }
+      return TRIP_DATA.defaultChecklist.map(item => ({ ...item }));
+    }
+
+    function saveChecklist(items) {
+      try {
+        localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(items));
+      } catch (e) {
+        // 忽略儲存限制錯誤
+      }
+    }
+
+    let checklistState = loadChecklist();
+
+    function renderChecklist() {
+      const ul = document.getElementById('checklistItems');
+      const textEl = document.getElementById('checklistProgressText');
+      const barEl = document.getElementById('checklistProgressBar');
+      if (!ul) return;
+
+      const doneCount = checklistState.filter(i => i.done).length;
+      const total = checklistState.length;
+      const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+
+      if (textEl) textEl.textContent = `${doneCount} / ${total} 完成（${pct}%）`;
+      if (barEl) barEl.style.width = pct + '%';
+
+      ul.innerHTML = checklistState.map(item => `
+        <li class="checklist-item ${item.done ? 'done' : ''}">
+          <input type="checkbox" id="chk-${escapeHtml(item.id)}" ${item.done ? 'checked' : ''} data-id="${escapeHtml(item.id)}" />
+          <label for="chk-${escapeHtml(item.id)}">${escapeHtml(item.text)}</label>
+          <button type="button" class="checklist-del" aria-label="刪除此項目" data-del="${escapeHtml(item.id)}">✕</button>
+        </li>
+      `).join('');
+    }
+
+    /* ============================================================
+       Leaflet 地圖初始化與離線降級機制
+       ============================================================ */
+    function renderMapFallback(reasonText) {
+      const mapEl = document.getElementById('map');
+      if (!mapEl) return;
+      const items = Object.values(TRIP_DATA.places).map(p => `
+        <a class="fallback-link" href="${gmapsUrl(p.query)}" target="_blank" rel="noopener noreferrer">
+          ${escapeHtml(p.name)}
+          <small>開啟 Google Maps 導航 →</small>
+        </a>
+      `).join('');
+      mapEl.innerHTML = `
+        <div class="map-fallback">
+          <div class="map-fallback-notice">
+            <strong>⚠️ 互動地圖暫時無法載入：</strong>${escapeHtml(reasonText)}<br>
+            已自動切換為離線 Google Maps 導航清單，所有行程與比較表仍可正常操作。
+          </div>
+          <div class="fallback-grid">${items}</div>
+        </div>
+      `;
+    }
+
+    function initMap() {
+      if (typeof window.L === 'undefined') {
+        isLeafletReady = false;
+        renderMapFallback('Leaflet 地圖腳本未載入（可能是離線環境或 CDN 受阻）。');
+        return;
+      }
+      try {
+        map = L.map('map', { scrollWheelZoom: false }).setView(TRIP_DATA.meta.center, TRIP_DATA.meta.zoom);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 18,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
+        }).addTo(map);
+        markersLayer = L.layerGroup().addTo(map);
+        routeLineLayer = L.layerGroup().addTo(map);
+        isLeafletReady = true;
+        renderMapFilter('day1');
+        setTimeout(() => { if (map) map.invalidateSize(); }, 150);
+      } catch (err) {
+        isLeafletReady = false;
+        renderMapFallback('地圖初始化發生錯誤，請點擊下方地點連結開啟 Google Maps。');
+      }
+    }
+
+    function makePinIcon(label, bgColor) {
+      return L.divIcon({
+        className: 'custom-pin-wrap',
+        html: `<div class="ph-pin" style="background:${bgColor};">${escapeHtml(label)}</div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
+        popupAnchor: [0, -14]
+      });
+    }
+
+    function popupHtml(place, subtitle, badgeColor) {
+      return `
+        <div style="min-width:190px; font-family:var(--font-sans);">
+          <div style="font-weight:800; font-size:0.92rem; color:#0f172a; margin-bottom:3px;">${escapeHtml(place.name)}</div>
+          ${subtitle ? `<div style="font-size:0.75rem; font-weight:700; color:${badgeColor}; margin-bottom:4px;">${escapeHtml(subtitle)}</div>` : ''}
+          <div style="font-size:0.78rem; color:#475569; line-height:1.45; margin-bottom:7px;">${escapeHtml(place.note)}</div>
+          <a href="${gmapsUrl(place.query)}" target="_blank" rel="noopener noreferrer"
+             style="display:inline-block; background:#0284c7; color:#fff; padding:4px 9px; border-radius:999px; font-size:0.75rem; font-weight:700; text-decoration:none;">
+            🧭 Google Maps 導航
+          </a>
+        </div>
+      `;
+    }
+
+    function updateMapFilterButtons(filterKey) {
+      document.querySelectorAll('[data-map-filter]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mapFilter === filterKey);
+      });
+      const headingMap = {
+        day1: 'Day 1 北環路線與海鮮合菜',
+        day2A: 'Day 2 Plan A 東海跳島路線',
+        day2B: 'Day 2 Plan B 強風室內備案',
+        day3: 'Day 3 湖西摩西分海與市區小吃',
+        villas: '4 間合法 14–16 人包棟民宿分布',
+        all: '全行程景點、餐廳與民宿總覽'
+      };
+      const headingEl = document.getElementById('mapHeading');
+      if (headingEl) headingEl.textContent = headingMap[filterKey] || '澎湖行程地圖';
+    }
+
+    function renderMapFilter(filterKey) {
+      currentMapFilter = filterKey;
+      updateMapFilterButtons(filterKey);
+      if (!isLeafletReady || !map) return;
+
+      markersLayer.clearLayers();
+      routeLineLayer.clearLayers();
+      activeMarkerMap = {};
+      const bounds = [];
+
+      if (TRIP_DATA.itineraries[filterKey]) {
+        const it = TRIP_DATA.itineraries[filterKey];
+        const coords = [];
+        it.stops.forEach((stop, idx) => {
+          const place = TRIP_DATA.places[stop.placeId];
+          if (!place) return;
+          const pt = [place.lat, place.lng];
+          coords.push(pt);
+          bounds.push(pt);
+          const m = L.marker(pt, { icon: makePinIcon(String(idx + 1), it.color) })
+            .bindPopup(popupHtml(place, `第 ${idx + 1} 站｜${stop.time}`, it.color))
+            .addTo(markersLayer);
+          if (!activeMarkerMap[place.id]) activeMarkerMap[place.id] = m;
+        });
+        if (coords.length >= 2) {
+          L.polyline(coords, { color: it.color, weight: 3.5, opacity: 0.72, dashArray: '7, 6' }).addTo(routeLineLayer);
+        }
+      } else if (filterKey === 'villas') {
+        TRIP_DATA.villas.forEach((v, idx) => {
+          const place = TRIP_DATA.places[v.placeId];
+          if (!place) return;
+          const pt = [place.lat, place.lng];
+          bounds.push(pt);
+          const m = L.marker(pt, { icon: makePinIcon('宿' + (idx + 1), TRIP_DATA.colors.villas) })
+            .bindPopup(popupHtml(place, `${v.license}｜${v.elevator}`, TRIP_DATA.colors.villas))
+            .addTo(markersLayer);
+          activeMarkerMap[place.id] = m;
+        });
+      } else {
+        // all
+        Object.values(TRIP_DATA.places).forEach(place => {
+          const color = TRIP_DATA.colors[place.category] || '#0284c7';
+          const symbol = place.category === 'villas' ? '宿' : (place.category === 'transport' ? '機' : '●');
+          const pt = [place.lat, place.lng];
+          bounds.push(pt);
+          const m = L.marker(pt, { icon: makePinIcon(symbol, color) })
+            .bindPopup(popupHtml(place, '', color))
+            .addTo(markersLayer);
+          activeMarkerMap[place.id] = m;
+        });
+      }
+
+      if (bounds.length === 1) {
+        map.setView(bounds[0], 14);
+      } else if (bounds.length > 1) {
+        map.fitBounds(bounds, { padding: [34, 34], maxZoom: 14 });
+      }
+      setTimeout(() => { if (map) map.invalidateSize(); }, 100);
+    }
+
+    window.focusPlace = function(placeId, preferredFilter, scrollToMap) {
+      const place = TRIP_DATA.places[placeId];
+      if (!place) return;
+
+      document.querySelectorAll('.stop-card.is-highlighted').forEach(el => el.classList.remove('is-highlighted'));
+      document.querySelectorAll(`.stop-card[data-place-id="${placeId}"]`).forEach(el => el.classList.add('is-highlighted'));
+
+      if (preferredFilter && currentMapFilter !== preferredFilter) {
+        renderMapFilter(preferredFilter);
+      }
+
+      if (!isLeafletReady || !map) {
+        window.open(gmapsUrl(place.query), '_blank', 'noopener,noreferrer');
+        return;
+      }
+
+      if (scrollToMap || window.innerWidth < 1024) {
+        const wrapper = document.getElementById('mapPanelWrapper');
+        if (wrapper && !isMapFullscreen) {
+          wrapper.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
+      setTimeout(() => {
+        if (!activeMarkerMap[placeId]) {
+          renderMapFilter('all');
+        }
+        map.flyTo([place.lat, place.lng], 14, { duration: 0.7 });
+        const marker = activeMarkerMap[placeId];
+        if (marker) {
+          setTimeout(() => marker.openPopup(), 400);
+        }
+      }, 120);
+    };
+
+    /* ============================================================
+       全螢幕放大地圖（支援 100dvh、Esc 與手機返回鍵退出）
+       ============================================================ */
+    function setMapFullscreen(enable) {
+      const wrapper = document.getElementById('mapPanelWrapper');
+      const toggleBtn = document.getElementById('btnToggleFs');
+      if (!wrapper || !toggleBtn) return;
+
+      isMapFullscreen = enable;
+      wrapper.classList.toggle('map-fullscreen-active', enable);
+      document.body.classList.toggle('map-fs-lock', enable);
+      toggleBtn.textContent = enable ? '✕ 退出全螢幕' : '⛶ 全螢幕放大';
+
+      if (enable) {
+        try { history.pushState({ mapFs: true }, ''); } catch (e) {}
+      }
+      setTimeout(() => {
+        if (isLeafletReady && map) map.invalidateSize();
+      }, 120);
+    }
+
+    /* ============================================================
+       Tabs 與 Plan A/B 切換（嚴格同步 active / aria-selected / hidden）
+       ============================================================ */
+    function activateDayTab(dayKey) {
+      currentDay = dayKey;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.day === dayKey;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+      document.querySelectorAll('.day-panel').forEach(panel => {
+        const isActive = panel.id === 'panel-' + dayKey;
+        panel.hidden = !isActive;
+      });
+
+      const targetMapFilter = dayKey === 'day2'
+        ? (currentDay2Plan === 'planA' ? 'day2A' : 'day2B')
+        : dayKey;
+      renderMapFilter(targetMapFilter);
+      setTimeout(() => { if (isLeafletReady && map) map.invalidateSize(); }, 100);
+    }
+
+    function activateDay2Plan(planKey) {
+      currentDay2Plan = planKey;
+      document.getElementById('btn-planA').classList.toggle('active', planKey === 'planA');
+      document.getElementById('btn-planB').classList.toggle('active', planKey === 'planB');
+      const color = planKey === 'planA' ? TRIP_DATA.colors.day2A : TRIP_DATA.colors.day2B;
+      renderTimeline('timeline-day2', planKey === 'planA' ? 'day2A' : 'day2B', color);
+      if (currentDay === 'day2') {
+        renderMapFilter(planKey === 'planA' ? 'day2A' : 'day2B');
+      }
+    }
+
+    /* ============================================================
+       DOMContentLoaded 事件綁定與初始化
+       ============================================================ */
+    document.addEventListener('DOMContentLoaded', () => {
+      renderAllTimelines();
+      renderVillaTable();
+      renderFoodTable('all');
+      renderBudget();
+      renderChecklist();
+      initMap();
+
+      // Day Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => activateDayTab(btn.dataset.day));
+      });
+
+      // Day 2 Plan A/B Toggle
+      document.getElementById('btn-planA').addEventListener('click', () => activateDay2Plan('planA'));
+      document.getElementById('btn-planB').addEventListener('click', () => activateDay2Plan('planB'));
+
+      // Map filter pills
+      document.querySelectorAll('[data-map-filter]').forEach(btn => {
+        btn.addEventListener('click', () => renderMapFilter(btn.dataset.mapFilter));
+      });
+
+      // Map controls
+      document.getElementById('btnResetMap').addEventListener('click', () => renderMapFilter(currentMapFilter));
+      document.getElementById('btnToggleFs').addEventListener('click', () => setMapFullscreen(!isMapFullscreen));
+      document.getElementById('btnExitFsBottom').addEventListener('click', () => setMapFullscreen(false));
+
+      // Esc and mobile back button to exit fullscreen map
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isMapFullscreen) setMapFullscreen(false);
+      });
+      window.addEventListener('popstate', () => {
+        if (isMapFullscreen) setMapFullscreen(false);
+      });
+
+      // Food table filters
+      document.querySelectorAll('[data-food-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-food-filter]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderFoodTable(btn.dataset.foodFilter);
+        });
+      });
+
+      // Checklist interactions
+      document.getElementById('checklistItems').addEventListener('change', (e) => {
+        if (e.target.matches('input[type="checkbox"][data-id]')) {
+          const id = e.target.dataset.id;
+          const item = checklistState.find(i => i.id === id);
+          if (item) {
+            item.done = e.target.checked;
+            saveChecklist(checklistState);
+            renderChecklist();
+          }
+        }
+      });
+
+      document.getElementById('checklistItems').addEventListener('click', (e) => {
+        if (e.target.matches('[data-del]')) {
+          const id = e.target.dataset.del;
+          checklistState = checklistState.filter(i => i.id !== id);
+          saveChecklist(checklistState);
+          renderChecklist();
+        }
+      });
+
+      function addNewChecklistItem() {
+        const input = document.getElementById('newChecklistInput');
+        const text = input.value.trim();
+        if (!text) return;
+        checklistState.push({ id: 'u-' + Date.now(), text, done: false });
+        input.value = '';
+        saveChecklist(checklistState);
+        renderChecklist();
+      }
+
+      document.getElementById('btnAddChecklist').addEventListener('click', addNewChecklistItem);
+      document.getElementById('newChecklistInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addNewChecklistItem();
+        }
+      });
+
+      document.getElementById('btnResetChecklist').addEventListener('click', () => {
+        checklistState = TRIP_DATA.defaultChecklist.map(item => ({ ...item }));
+        saveChecklist(checklistState);
+        renderChecklist();
+      });
+    });
+  </script>
+</body>
+</html>
