@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!-- 
   專案名稱: 2027 日本富士山 3,776m 登頂圓夢之旅 (6人尊榮包團企劃手冊)
-  檔案版本: v2.4 (貓咪裝人官方 Final 定案版)
-  更新日期: 2026-10-20
+  檔案版本: v2.5 (行程與地圖雙欄球標整合版)
+  更新日期: 2026-12-26
   變更說明: 
     1. 對齊星宇航空實際開票日期：2027/07/27(二) ~ 2027/07/31(六) 5天4夜。
     2. 更新貓咪裝人官方 Final 報價：NT$ 64,300 元/人起（6人專屬包團，兩人一室雙床）。
@@ -11,13 +11,16 @@
        - D2：富士宮九合目 萬年雪山莊 (3,460m) 登山宿（含早晚餐）。
        - D3：富士山溫泉 鐘山苑【有樂 山彥亭】附客房露天風呂・12.5疊+談話室（館內包廂甲州牛懷石宴）。
     4. 交通車輛升級：D2~D4 全程配備「10人座豐田海獅 (Toyota HiAce)」豪華商務車。
-    5. 完美保留 ESRI 免 API Key 高可用等高線地圖、衛星雙圖層、15 大核心節點導航與 Chart.js 海拔體能雙軸曲線。
+    5. 整合「地圖」與「每日詳細結構化時間軸與動線」為左右雙欄連動介面：
+       - 左側結構化行程卡片與右側地圖標記皆採用完全對應的彩色數字球標編號。
+       - 支援雙向點擊高亮、平滑飛躍定位、自動卷動至對應卡片與「全行程總覽」分頁。
+       - 保留 ESRI 免 API Key 高可用等高線地形圖、衛星混合雙圖層及 Chart.js 海拔體能雙軸曲線。
 -->
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027 富士山 3,776m 登頂圓夢之旅｜6人尊榮包團 5天4夜 官方定案手冊 v2.4</title>
+  <title>2027 富士山 3,776m 登頂圓夢之旅｜6人尊榮包團 5天4夜 官方定案手冊 v2.5</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -76,7 +79,7 @@
       z-index: 10;
       width: 100%;
       height: 100%;
-      min-height: 520px;
+      min-height: 460px;
       background: #e2e8f0;
     }
     .leaflet-popup-content-wrapper {
@@ -88,6 +91,53 @@
       background-color: #ffffff;
       color: #e11d48;
       box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+    }
+    /* 地圖數字球標 */
+    .custom-ball-icon {
+      background: transparent;
+      border: none;
+    }
+    .map-ball-pin {
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      border: 2.5px solid #ffffff;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+      user-select: none;
+      line-height: 1;
+    }
+    .map-ball-pin:hover {
+      transform: scale(1.14);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.42);
+    }
+    .map-ball-pin.is-active {
+      transform: scale(1.24);
+      box-shadow: 0 0 0 5px rgba(225, 29, 72, 0.28), 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+    /* 左側行程卡片高亮狀態 */
+    .stop-card {
+      transition: all 0.2s ease;
+    }
+    .stop-card.is-active {
+      border-color: #e11d48;
+      background-color: #fff1f2;
+      box-shadow: 0 4px 14px -3px rgba(225, 29, 72, 0.22);
+      transform: translateX(2px);
+    }
+    .stop-card.is-active .timeline-ball {
+      transform: scale(1.14);
+      box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.25), 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+    .timeline-ball {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
   </style>
 </head>
@@ -102,8 +152,8 @@
           <i class="fa-solid fa-mountain-sun text-lg"></i>
         </div>
         <div>
-          <div class="flex items-center space-x-2">
-            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">貓咪裝人 Final 定案版 v2.4</span>
+          <div class="flex flex-wrap items-center gap-1.5 sm:space-x-1">
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">貓咪裝人 Final 定案版 v2.5</span>
             <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">2027/7/27(二) ~ 7/31(六)</span>
             <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">NT$ 64,300 /人</span>
           </div>
@@ -179,324 +229,94 @@
   <!-- Main Content -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full space-y-8 flex-1">
 
-    <!-- SECTION 1: Interactive Coordinates Map & Navigation Cards (第一步) -->
+    <!-- SECTION 1 (整合版): 每日詳細結構化時間軸、動線與對應球標地圖 -->
     <section class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <!-- Header & Day Tabs -->
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 mb-4 pb-4 border-b border-slate-200">
         <div>
           <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
             <i class="fa-solid fa-map-location-dot text-rose-600"></i>
-            第一步：富士山 ＋ 富士五湖 ＋ 靜岡西麓 15 大核心節點順向地圖 🏨🗺️
+            第一步：5 天 4 夜每日詳細結構化時間軸、動線與互動地圖 (Daily Timeline &amp; Map) 🗺️🚗
           </h2>
-          <p class="text-xs text-slate-500">已全面改用無 403 阻擋之高可用 ESRI 等高線地形底圖，支援即時切換衛星航照，點擊卡片可平滑飛躍！</p>
-        </div>
-
-        <!-- Layer Switcher & Legends -->
-        <div class="flex flex-wrap items-center gap-2">
-          <!-- Layer Switch Controls -->
-          <div class="inline-flex rounded-xl p-1 bg-slate-100 border border-slate-200 text-xs font-bold">
-            <button id="btnLayerTopo" onclick="switchBaseLayer('topo')" class="px-2.5 py-1 rounded-lg bg-white text-rose-700 shadow-sm transition flex items-center gap-1">
-              <i class="fa-solid fa-mountain"></i> 🗻 專業等高地形圖
-            </button>
-            <button id="btnLayerSat" onclick="switchBaseLayer('sat')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center gap-1">
-              <i class="fa-solid fa-satellite"></i> 🛰️ 衛星混合圖
-            </button>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2 text-xs ml-1">
-            <span class="inline-flex items-center gap-1 font-bold text-sky-700"><span class="w-3 h-3 rounded-full bg-sky-600"></span>富士宮登頂線</span>
-            <span class="inline-flex items-center gap-1 font-bold text-emerald-700"><span class="w-3 h-3 rounded-full bg-emerald-600"></span>西麓與湖畔名勝</span>
-            <span class="inline-flex items-center gap-1 font-bold text-rose-700"><span class="w-3 h-3 rounded-full bg-rose-600"></span>指定美食</span>
-            <span class="inline-flex items-center gap-1 font-bold text-amber-700"><span class="w-3 h-3 rounded-full bg-amber-600"></span>指定住宿</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Left Pane: Leaflet Map -->
-        <div class="lg:col-span-7">
-          <div id="interactiveMap" class="w-full h-[520px] lg:h-[580px] bg-slate-100 rounded-2xl border border-slate-200 shadow-inner relative z-10"></div>
-        </div>
-
-        <!-- Right Pane: Scrollable Navigation Cards -->
-        <div class="lg:col-span-5 flex flex-col justify-between">
-          <div class="space-y-2 max-h-[500px] lg:max-h-[530px] overflow-y-auto custom-scrollbar pr-1">
-            
-            <!-- Item: Summit -->
-            <div class="p-2.5 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition flex items-start space-x-2.5">
-              <span class="text-lg mt-0.5">🏆</span>
-              <div class="flex-1">
-                <div class="flex justify-between items-start">
-                  <h4 class="text-xs font-black text-rose-950">1. 富士山最高峰・劍峰 (3,776m 終極目標)</h4>
-                  <div class="flex space-x-1 shrink-0">
-                    <button onclick="focusLocation(35.3606, 138.7274, 14)" class="text-[10px] bg-rose-200 text-rose-900 px-2 py-0.5 rounded font-bold hover:bg-rose-300">📍 定位</button>
-                    <a href="https://www.google.com/maps/search/?api=1&query=富士山劍峰+靜岡" target="_blank" class="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded font-bold hover:bg-emerald-700">🗺️ 導航</a>
-                  </div>
-                </div>
-                <p class="text-[11px] text-slate-600 mt-0.5">日本第一最高點三角點！富士宮線登頂出奧宮走 10 分鐘即達劍峰碑。</p>
-              </div>
-            </div>
-
-            <!-- Item: 5th Station -->
-            <div class="p-2.5 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-xl transition flex items-start space-x-2.5">
-              <span class="text-lg mt-0.5">🔵</span>
-              <div class="flex-1">
-                <div class="flex justify-between items-start">
-                  <h4 class="text-xs font-black text-sky-950">2. 富士宮口五合目 (2,400m 起登與下山點)</h4>
-                  <div class="flex space-x-1 shrink-0">
-                    <button onclick="focusLocation(35.3364, 138.7336, 14)" class="text-[10px] bg-sky-200 text-sky-900 px-2 py-0.5 rounded font-bold hover:bg-sky-300">📍 定位</button>
-                    <a href="https://www.google.com/maps/search/?api=1&query=富士宮口五合目" target="_blank" class="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded font-bold hover:bg-emerald-700">🗺️ 導航</a>
-                  </div>
-                </div>
-                <p class="text-[11px] text-slate-600 mt-0.5">全山最高海拔登山口，來回僅 8.6km，D2 11:30 起登、D3 11:00 完登。</p>
-              </div>
-            </div>
-
-            <!-- Item: Mannenyuki -->
-            <div class="p-2.5 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-xl transition flex items-start space-x-2.5">
-              <span class="text-lg mt-0.5">🏔️</span>
-              <div class="flex-1">
-                <div class="flex justify-between items-start">
-                  <h4 class="text-xs font-black text-sky-950">3. 九合目 萬年雪山莊 (3,460m 登山宿)</h4>
-                  <div class="flex space-x-1 shrink-0">
-                    <button onclick="focusLocation(35.3522, 138.7295, 14)" class="text-[10px] bg-sky-200 text-sky-900 px-2 py-0.5 rounded font-bold hover:bg-sky-300">📍 定位</button>
-                    <a href="https://www.google.com/maps/search/?api=1&query=富士山+九合目+万年雪山荘" target="_blank" class="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded font-bold hover:bg-emerald-700">🗺️ 導航</a>
-                  </div>
-                </div>
-                <p class="text-[11px] text-slate-600 mt-0.5">D2 入住高海拔山屋！離山頂僅剩 300m 爬升，隔天凌晨只需走 1.5hr。</p>
-              </div>
-            </div>
-
-            <!-- Item: Yamamiya Shrine -->
-            <div class="p-2.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition flex items-start space-x-2.5">
-              <span class="text-lg mt-0.5">⛩️</span>
-              <div class="flex-1">
-                <div class="flex justify-between items-start">
-                  <h4 class="text-xs font-black text-emerald-950">4. 富士山元宮 山宮淺間神社 (世界遺產)</h4>
-                  <div class="flex space-x-1 shrink-0">
-                    <button onclick="focusLocation(35.2672, 138.6315, 14)" class="text-[10px] bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded font-bold hover:bg-emerald-300">📍 定位</button>
-                    <a href="https://www.google.com/maps/search/?api=1&query=山宮浅間神社+富士宮" target="_blank" class="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded font-bold hover:bg-emerald-700">🗺️ 導航</a>
-                  </div>
-                </div>
-                <p class="text-[11px] text-slate-600 mt-0.5">D3 下山首站！淺間神社最初發祥地，古老無本殿遙拜所向靈峰感恩。</p>
-              </div>
-            </div>
-
-            <!-- Item: Shiraito Falls -->
-            <div class="p-2.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition flex items-start space-x-2.5">
-              <span class="text-lg mt-0.5">🌊</span>
-              <div class="flex-1">
-                <div class="flex justify-between items-start">
-                  <h4 class="text-xs font-black text-emerald-950">5. 白絲瀑布 ＆ 音止瀑布 (名勝消暑)</h4>
-                  <div class="flex space-x-1 shrink-0">
-                    <button onclick="focusLocation(35.3131, 138.5878, 14)" class="text-[10px] bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded font-bold hover:bg-emerald-300">📍 定位</button>
-                    <a href="https://www.google.com/maps/search/?api=1&query=白糸の滝+富士宮" target="_blank" class="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded font-bold hover:bg-emerald-700">🗺️ 導航</a>
-                  </div>
-                </div>
-                <p class="text-[11px] text-slate-600 mt-0.5">富士山伏流水形成數百道絹絲白瀑，涼爽愜意，並於此享用炒麵午餐。</p>
-              </div>
-            </div>
-
-            <!-- Item: Lake Motosu -->
-            <div class="p-2.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition flex items-start space-x-2.5">
-              <span class="text-lg mt-0.5">💴</span>
-              <div class="flex-1">
-                <div class="flex justify-between items-start">
-                  <h4 class="text-xs font-black text-emerald-950">6. 本栖湖 (千圓日幣紙鈔名景)</h4>
-                  <div class="flex space-x-1 shrink-0">
-                    <button onclick="focusLocation(35.4658, 138.5833, 14)" class="text-[10px] bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded font-bold hover:bg-emerald-300">📍 定位</button>
-                    <a href="https://www.google.com/maps/search/?api=1&query=本栖湖" target="_blank" class="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded font-bold hover:bg-emerald-700">🗺️ 導航</a>
-                  </div>
-                </div>
-                <p class="text-[11px] text-slate-600 mt-0.5">D3 順路快拍！千元日鈔背面富士倒影取景處，隨即沿國道139東行至河口湖。</p>
-              </div>
-            </div>
-
-            <!-- Item: Kaneyamaen (山彥亭露天風呂客房) -->
-            <div class="p-2.5 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl transition flex items-start space-x-2.5">
-              <span class="text-lg mt-0.5">♨️</span>
-              <div class="flex-1">
-                <div class="flex justify-between items-start">
-                  <h4 class="text-xs font-black text-amber-950">7. 【D3 頂級慶功名宿】鐘山苑・有樂 山彥亭 (客房露天風呂)</h4>
-                  <div class="flex space-x-1 shrink-0">
-                    <button onclick="focusLocation(35.4647, 138.8211, 14)" class="text-[10px] bg-amber-200 text-amber-900 px-2 py-0.5 rounded font-bold hover:bg-amber-300">📍 定位</button>
-                    <a href="https://www.google.com/maps/search/?api=1&query=ホテル鐘山苑+山梨" target="_blank" class="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded font-bold hover:bg-emerald-700">🗺️ 導航</a>
-                  </div>
-                </div>
-                <p class="text-[11px] text-slate-600 mt-0.5">已定案房型：12.5疊+談話室附專屬露天溫泉！三層無邊際風呂，館內享用懷石料理。</p>
-              </div>
-            </div>
-
-            <!-- Item: Mt. Tenjo Ropeway -->
-            <div class="p-2.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition flex items-start space-x-2.5">
-              <span class="text-lg mt-0.5">🚡</span>
-              <div class="flex-1">
-                <div class="flex justify-between items-start">
-                  <h4 class="text-xs font-black text-emerald-950">8. 天上山公園全景纜車 ＋ 山頂全景步道</h4>
-                  <div class="flex space-x-1 shrink-0">
-                    <button onclick="focusLocation(35.5038, 138.7725, 15)" class="text-[10px] bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded font-bold hover:bg-emerald-300">📍 定位</button>
-                    <a href="https://www.google.com/maps/search/?api=1&query=富士山パノラマロープウェイ" target="_blank" class="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded font-bold hover:bg-emerald-700">🗺️ 導航</a>
-                  </div>
-                </div>
-                <p class="text-[11px] text-slate-600 mt-0.5">D4 晨間健行！纜車直上 1,075m，沿平緩林道漫步至山頂，360 度俯瞰全湖。</p>
-              </div>
-            </div>
-
-            <!-- Item: Konami Restaurant -->
-            <div class="p-2.5 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition flex items-start space-x-2.5">
-              <span class="text-lg mt-0.5">🍱</span>
-              <div class="flex-1">
-                <div class="flex justify-between items-start">
-                  <h4 class="text-xs font-black text-rose-950">9. 【D4 午餐指定】湖波 (Konami) 湖畔料理</h4>
-                  <div class="flex space-x-1 shrink-0">
-                    <button onclick="focusLocation(35.5145, 138.7712, 15)" class="text-[10px] bg-rose-200 text-rose-900 px-2 py-0.5 rounded font-bold hover:bg-rose-300">📍 定位</button>
-                    <a href="https://www.google.com/maps/search/?api=1&query=食事処+湖波+河口湖" target="_blank" class="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded font-bold hover:bg-emerald-700">🗺️ 導航</a>
-                  </div>
-                </div>
-                <p class="text-[11px] text-slate-600 mt-0.5">河口湖北岸首排！邊賞湖景逆富士，邊享用現烤鰻魚飯與手打蕎麥麵。</p>
-              </div>
-            </div>
-
-            <!-- Item: Oishi Park -->
-            <div class="p-2.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition flex items-start space-x-2.5">
-              <span class="text-lg mt-0.5">🪻</span>
-              <div class="flex-1">
-                <div class="flex justify-between items-start">
-                  <h4 class="text-xs font-black text-emerald-950">10. 大石公園 (湖畔薰衣草花海散策)</h4>
-                  <div class="flex space-x-1 shrink-0">
-                    <button onclick="focusLocation(35.5230, 138.7460, 15)" class="text-[10px] bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded font-bold hover:bg-emerald-300">📍 定位</button>
-                    <a href="https://www.google.com/maps/search/?api=1&query=大石公園+河口湖" target="_blank" class="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded font-bold hover:bg-emerald-700">🗺️ 導航</a>
-                  </div>
-                </div>
-                <p class="text-[11px] text-slate-600 mt-0.5">7月下旬盛開的紫色花毯！全平緩木棧道，享用薰衣草冰淇淋遠眺富士山。</p>
-              </div>
-            </div>
-
-            <!-- Item: Shinjuku Washington Annex -->
-            <div class="p-2.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl transition flex items-start space-x-2.5">
-              <span class="text-lg mt-0.5">🏢</span>
-              <div class="flex-1">
-                <div class="flex justify-between items-start">
-                  <h4 class="text-xs font-black text-slate-900">11. 【D1 & D4 住宿】新宿華盛頓飯店【別館 Annex】</h4>
-                  <div class="flex space-x-1 shrink-0">
-                    <button onclick="focusLocation(35.6865, 139.6942, 15)" class="text-[10px] bg-slate-200 text-slate-800 px-2 py-0.5 rounded font-bold hover:bg-slate-300">📍 定位</button>
-                    <a href="https://www.google.com/maps/search/?api=1&query=新宿ワシントンホテル+アネックス+別館" target="_blank" class="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded font-bold hover:bg-emerald-700">🗺️ 導航</a>
-                  </div>
-                </div>
-                <p class="text-[11px] text-slate-600 mt-0.5">已升級安排別館 25㎡ 雙床大客房 (Twin)！地下道直通新宿站，D4 續住無縫領回行李。</p>
-              </div>
-            </div>
-
-          </div>
-
-          <div class="mt-2.5 p-2.5 bg-slate-100 rounded-xl text-xs text-slate-700 flex items-center justify-between">
-            <span>💡 點擊「📍 定位」平滑飛躍視角；「🗺️ 導航」開啟手機 Google Maps。</span>
-            <button onclick="resetMapBounds()" class="px-2.5 py-1 bg-slate-800 text-white rounded-lg font-bold hover:bg-slate-700 shrink-0">🔄 重置全覽</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 2: Daily Itinerary Tabs (第二步：每日完整動線與時間軸) -->
-    <section class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-200">
-        <div>
-          <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-            <i class="fa-solid fa-calendar-days text-rose-600"></i>
-            第二步：5 天 4 夜每日詳細結構化時間軸與動線 (Daily Timeline) 🚗🍜
-          </h2>
-          <p class="text-xs text-slate-500">已完整落實 D3 西麓自然名勝、D4 富士五湖全景漫遊、湖波午餐、和牛秀晚餐及兩晚新宿華盛頓別館配置！</p>
+          <p class="text-xs text-slate-500 mt-0.5">
+            左側行程與右側地圖採<strong>完全對應的數字球標編號</strong>：點擊左側任一行程卡片平滑飛躍定位，或點擊右側地圖球標同步高亮並捲動至該筆行程！
+          </p>
         </div>
 
         <!-- Tab Buttons -->
-        <div class="flex flex-wrap gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200">
-          <button onclick="switchDay(1)" id="tab-btn-1" class="tab-btn active px-3 py-1.5 rounded-lg text-xs font-bold transition">Day 1 桃園抵東京</button>
-          <button onclick="switchDay(2)" id="tab-btn-2" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">Day 2 富士宮起登</button>
-          <button onclick="switchDay(3)" id="tab-btn-3" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">Day 3 登頂/白絲/名湯</button>
-          <button onclick="switchDay(4)" id="tab-btn-4" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">Day 4 五湖漫遊/健行</button>
-          <button onclick="switchDay(5)" id="tab-btn-5" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">Day 5 星宇從容返台</button>
+        <div id="dayTabs" class="flex flex-wrap gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200">
+          <button onclick="switchDay('1')" id="tab-btn-1" class="tab-btn active px-3 py-1.5 rounded-lg text-xs font-bold transition">Day 1 桃園抵東京</button>
+          <button onclick="switchDay('2')" id="tab-btn-2" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">Day 2 富士宮起登</button>
+          <button onclick="switchDay('3')" id="tab-btn-3" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">Day 3 登頂/白絲/名湯</button>
+          <button onclick="switchDay('4')" id="tab-btn-4" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">Day 4 五湖漫遊/健行</button>
+          <button onclick="switchDay('5')" id="tab-btn-5" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">Day 5 星宇從容返台</button>
+          <button onclick="switchDay('all')" id="tab-btn-all" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">🗺️ 全行程總覽</button>
         </div>
       </div>
 
-      <!-- Day 1 Panel -->
-      <div id="day-content-1" class="day-panel space-y-4">
-        <div class="bg-sky-50 border border-sky-100 p-3.5 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span class="font-bold text-sky-950 text-sm">Day 1 (7/27 二)：桃園機場(TPE) ➔ 成田機場(NRT) ➔ 成田特快 N'EX 直達新宿 ➔ 新宿華盛頓別館寄放行李 ➔ 自由採買 ➔ 入住休息</span>
-          <span class="bg-sky-200/80 text-sky-950 px-2.5 py-1 rounded-full font-bold">宿：新宿華盛頓飯店【別館】（3 間 25㎡ 雙床房 Twin）</span>
-        </div>
-        <ul class="space-y-3 text-xs sm:text-sm text-slate-700 pl-2">
-          <li>• <strong>08:30 - 12:55 星宇航空 JX800 抵達成田機場</strong>：通關迅速，跟隨指標前往地下 1 樓 JR 東日本旅行服務中心，劃位搭乘成田特快 N'EX。</li>
-          <li>• <strong>13:45 - 15:10 成田特快 N'EX 直達新宿站</strong>：全車指定席，行李架設有密碼鎖，長輩中途無需換車搬行李，舒適補眠 85 分鐘直達新宿。</li>
-          <li>• <strong>15:30 抵達【新宿華盛頓飯店 別館】辦理 Check-in / 寄放大行李</strong>：由地下連通道步行直達。安排 25㎡ 寬敞舒適雙床房，並將不需要帶上山的大行李箱交由櫃檯寄存（已預約 D4 續住，行李無縫留置！）。</li>
-          <li>• <strong>16:00 - 20:00 新宿自由散策與裝備最後補充</strong>：步行前往新宿南口 Alpen TOKYO 或 L-Breath 戶外用品旗艦館，採購羊毛登山襪、氧氣罐或防風保暖配件。晚餐享用新宿在地利久牛舌或炸豬排。</li>
-          <li>• <strong>20:30 返回飯店整理輕便登山攻頂小背包</strong>：於飯店周邊超商買齊隔天行動乾糧，21:30 就寢儲備精神。</li>
-        </ul>
-      </div>
+      <!-- Dynamic Daily Summary Banner -->
+      <div id="daySummaryBanner" class="mb-5"></div>
 
-      <!-- Day 2 Panel -->
-      <div id="day-content-2" class="day-panel space-y-4 hidden">
-        <div class="bg-amber-50 border border-amber-200 p-3.5 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span class="font-bold text-amber-950 text-sm">Day 2 (7/28 三)：07:00 新宿出發 ➔ 11:00 富士宮五合目(2,400m)高度適應 ➔ 11:30 起登 ➔ 入住九合目萬年雪山莊(3,460m)</span>
-          <span class="bg-amber-200/80 text-amber-950 px-2.5 py-1 rounded-full font-bold">宿：九合目 萬年雪山莊（含熱咖哩晚餐＋攻頂早點）</span>
-        </div>
-        <ul class="space-y-3 text-xs sm:text-sm text-slate-700 pl-2">
-          <li>• <strong>06:30 - 07:00 晨間退房與集合</strong>：由新宿華盛頓別館步行至集合點（僅約 7 分鐘），搭乘專屬 10 人座海獅商務車出發前往靜岡側。</li>
-          <li>• <strong>11:00 - 11:30 抵達富士宮五合目（海拔 2,400m）強制高度適應</strong>：於休息站享用輕食便當、選購木製金剛杖（準備沿途烙印朱印）、深呼吸適應低氣壓。</li>
-          <li>• <strong>11:30 - 17:00 專屬中文嚮導帶領起登（富士宮五合目 ➔ 九合目）</strong>：配合長輩呼吸節奏採「烏龜小步法」，每 40 分鐘在山屋（六合目、新七合目、元祖七合目、八合目）小憩補水。富士宮線來回僅 8.6km，大幅減少 40% 冗長砂石路！</li>
-          <li>• <strong>17:00 入住【九合目 萬年雪山莊 (3,460m)】</strong>：入住高海拔山屋，距山頂僅剩 300 公尺落差！享用熱騰騰漢堡排咖哩飯，欣賞壯觀雲海與夕陽影富士，19:30 熄燈就寢。</li>
-        </ul>
-      </div>
+      <!-- Integrated 2-Column Layout: Left Itinerary | Right Map -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left Pane: Structured Timeline Cards -->
+        <div class="lg:col-span-6 flex flex-col">
+          <div class="flex items-center justify-between mb-2.5 px-0.5">
+            <div class="flex items-center gap-2 text-xs font-bold text-slate-700">
+              <i class="fa-solid fa-route text-rose-500"></i>
+              <span id="timelineHeaderText">當日行程時間軸（點擊卡片連動地圖）</span>
+            </div>
+            <span id="stopCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200"></span>
+          </div>
 
-      <!-- Day 3 Panel -->
-      <div id="day-content-3" class="day-panel space-y-4 hidden">
-        <div class="bg-emerald-50 border border-emerald-200 p-3.5 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span class="font-bold text-emerald-950 text-sm">Day 3 (7/29 四)：02:30 攻頂 ➔ 御來光日出 ➔ 3,776m 劍峰最高點 ➔ 11:00 返五合目 ➔ 山宮淺間神社 ➔ 白絲瀑布 ➔ 本栖湖 ➔ 入住鐘山苑</span>
-          <span class="bg-emerald-200/80 text-emerald-950 px-2.5 py-1 rounded-full font-bold">宿：鐘山苑【有樂 山彥亭】附客房露天風呂・12.5疊+談話室（館內包廂懷石晚宴）</span>
+          <div id="timelineList" class="space-y-3 lg:max-h-[600px] lg:overflow-y-auto custom-scrollbar pr-1.5 pb-1"></div>
         </div>
-        <ul class="space-y-3 text-xs sm:text-sm text-slate-700 pl-2">
-          <li>• <strong>02:30 - 04:30 頭燈星光攻頂（九合目 ➔ 富士山山頂）</strong>：只需爬升 1.5 小時即可抵達山頂淺間大社奧宮，對長輩體力消耗最小！</li>
-          <li>• <strong>04:45 - 06:00 迎接「御來光日出」＆ 登頂「3,776m 劍峰石碑」</strong>：富士宮出口往上步行 10 分鐘馬背坡即直達日本最高峰！拍攝圓夢合影，於山頂郵局寄出明信片。</li>
-          <li>• <strong>06:30 - 11:00 原路慢步平安下山 ➔ 11:00 返抵五合目</strong>：穿戴護膝與登山綁腿，沿途隨時有山屋廁所，專車海獅已在登山口等候迎接，送上冰鎮水果毛巾！</li>
-          <li>• <strong>12:00 - 13:00 富士山元宮【山宮淺間神社】參拜祈福</strong>：下山途中第一站，世界遺產文化財。古木參道清幽，向整座富士神山獻上感恩。</li>
-          <li>• <strong>13:15 - 14:30 【白絲瀑布 ＆ 音止瀑布】消暑賞瀑與午餐</strong>：寬 150 公尺的環狀絕壁噴湧出千道絹絲瀑布，負離子含量極高；於瀑布商店街享用在地名物富士宮炒麵。</li>
-          <li>• <strong>14:45 - 15:30 【本栖湖】千圓紙鈔名景快拍</strong>：欣賞千元紙鈔背面經典富士倒影視角，隨後沿國道 139 號一路向東直奔河口湖。</li>
-          <li>• <strong>16:00 入住【富士山溫泉 鐘山苑】山彥亭露天風呂客房</strong>：辦理入住後徹底沐浴洗去兩天火山灰，享受客房專屬露天溫泉與三層無邊際露天大浴場！</li>
-          <li>• <strong>18:30 飯店包廂內享用【甲州牛會席晚宴】</strong>：晚餐與住宿合一，免去長輩雙腿鐵腿再次出門舟車勞頓；已安排「高腳桌椅（テーブル席）」，免席地跪坐！</li>
-        </ul>
-      </div>
 
-      <!-- Day 4 Panel -->
-      <div id="day-content-4" class="day-panel space-y-4 hidden">
-        <div class="bg-rose-50 border border-rose-200 p-3.5 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span class="font-bold text-rose-950 text-sm">Day 4 (7/30 五)：晨湯百匯 ➔ 天上山公園全景纜車+步道 ➔ 湖波午餐 ➔ 大石公園花海 ➔ 甲州和牛秀 ➔ 專車移宿新宿華盛頓別館</span>
-          <span class="bg-rose-200/80 text-rose-950 px-2.5 py-1 rounded-full font-bold">宿：新宿華盛頓飯店【別館】（與 D1 同飯店，無縫領回大行李箱）</span>
-        </div>
-        <ul class="space-y-3 text-xs sm:text-sm text-slate-700 pl-2">
-          <li>• <strong>08:30 - 10:00 悠閒晨湯與百匯早餐後退房</strong>：享受鐘山苑兩萬坪日式庭園漫步散策與抹茶席，大行李直接置於 10 人座海獅專車。</li>
-          <li>• <strong>10:30 - 12:00 【天上山公園全景纜車 ＋ 山頂全景步道輕健行】</strong>：
-            搭乘纜車直達天上山展望台（富士見台），敲響天上の鐘；接著沿著平緩的林間泥土健行步道漫步至「小御嶽神社山頂」，360 度俯瞰整座河口湖湖光山色，並回望昨天親自征服的 3,776m 富士山頂！</li>
-          <li>• <strong>12:15 - 13:45 【湖波 (Konami)】湖畔景觀午餐</strong>：指定預約河口湖北岸首排餐廳！面朝逆富士湖景，品嚐熱騰騰蒲燒鰻魚飯、手打蕎麥麵與酥炸公魚定食。</li>
-          <li>• <strong>14:15 - 15:30 【大石公園】紫色薰衣草花海散策</strong>：7 月下旬紫色花毯滿開！漫步平緩木棧道，享用薰衣草霜淇淋拍照留念。</li>
-          <li>• <strong>16:00 - 17:30 【甲州和牛燒肉 秀 (Shu)】慶功大宴</strong>：指定於河口湖高分燒肉名店享用早晚餐！包廂內炭火炙烤頂級甲州黑毛和牛、厚切牛舌與極品牛五花，六人舉杯慶祝全體登頂圓夢！</li>
-          <li>• <strong>18:00 - 20:00 專屬 10 人座專車直達東京新宿 ➔ 入住【新宿華盛頓飯店 別館】</strong>：返回與 D1 相同的飯店，櫃檯領回寄放的 28 吋大行李箱，進房更衣休息或於新宿周邊藥妝店採買。</li>
-        </ul>
-      </div>
+        <!-- Right Pane: Sticky Interactive Map -->
+        <div class="lg:col-span-6 lg:sticky lg:top-24 flex flex-col">
+          <!-- Map Controls -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <!-- Base Layer Switcher -->
+            <div class="inline-flex rounded-xl p-1 bg-slate-100 border border-slate-200 text-xs font-bold">
+              <button id="btnLayerTopo" onclick="switchBaseLayer('topo')" class="px-2.5 py-1 rounded-lg bg-white text-rose-700 shadow-sm transition flex items-center gap-1">
+                <i class="fa-solid fa-mountain"></i> 🗻 等高地形圖
+              </button>
+              <button id="btnLayerSat" onclick="switchBaseLayer('sat')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center gap-1">
+                <i class="fa-solid fa-satellite"></i> 🛰️ 衛星混合圖
+              </button>
+            </div>
 
-      <!-- Day 5 Panel -->
-      <div id="day-content-5" class="day-panel space-y-4 hidden">
-        <div class="bg-purple-50 border border-purple-200 p-3.5 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span class="font-bold text-purple-950 text-sm">Day 5 (7/31 六)：睡到自然醒 ➔ 新宿藥妝百貨補貨 ➔ 10:30 N'EX 前往成田機場 ➔ 14:10 星宇航空 JX801 ➔ 16:50 返抵桃園機場</span>
-          <span class="bg-purple-200/80 text-purple-950 px-2.5 py-1 rounded-full font-bold">溫暖的家（週六傍晚 17:00 前回到台灣，週日充分休息調節體能）</span>
+            <!-- Bounds Buttons -->
+            <div class="flex items-center gap-1.5">
+              <button id="btnFitDefault" onclick="fitCurrentDayBounds(false)" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-bold transition shadow-sm flex items-center gap-1">
+                🎯 重置當日視野
+              </button>
+              <button id="btnFitFull" onclick="fitCurrentDayBounds(true)" class="hidden px-2.5 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold transition shadow-sm flex items-center gap-1">
+                🌐 看全段(含東京)
+              </button>
+            </div>
+          </div>
+
+          <!-- Leaflet Map Container -->
+          <div id="interactiveMap" class="w-full h-[460px] sm:h-[520px] lg:h-[560px] bg-slate-100 rounded-2xl border border-slate-200 shadow-inner relative z-10"></div>
+
+          <!-- Map Legend & Hint -->
+          <div class="mt-2.5 p-2.5 bg-slate-50 border border-slate-200 rounded-xl flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span class="inline-flex items-center gap-1 font-bold text-sky-700"><span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>登山 / 交通</span>
+              <span class="inline-flex items-center gap-1 font-bold text-emerald-700"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>名勝景點</span>
+              <span class="inline-flex items-center gap-1 font-bold text-rose-700"><span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span>登頂 / 指定美食</span>
+              <span class="inline-flex items-center gap-1 font-bold text-amber-700"><span class="w-2.5 h-2.5 rounded-full bg-amber-600"></span>指定住宿</span>
+              <span class="inline-flex items-center gap-1 font-bold text-slate-700"><span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>新宿住宿</span>
+              <span class="inline-flex items-center gap-1 font-bold text-purple-700"><span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span>返程機場</span>
+            </div>
+            <span class="text-slate-500">💡 點擊數字球標與左側卡片雙向連動</span>
+          </div>
         </div>
-        <ul class="space-y-3 text-xs sm:text-sm text-slate-700 pl-2">
-          <li>• <strong>08:30 - 10:00 悠閒享用早餐與整理戰利品行李</strong>：無需摸黑清晨趕路！長輩可以在飯店悠閒整理登頂證書與伴手禮。</li>
-          <li>• <strong>10:30 搭乘成田特快 N'EX 直達成田機場</strong>：約 12:00 抵達成田機場第一航廈，提前 2 小時完成報到與行李托運（每人 23kg 額度充足）。</li>
-          <li>• <strong>12:30 - 13:40 機場免稅店採買與登機</strong>：採購東京芭娜娜、白色戀人、獺祭清酒等禮品。</li>
-          <li>• <strong>14:10 - 16:50 星宇航空 JX801 返回台灣</strong>：精品級 A350 客機舒適座艙，下午 16:50 準時降落桃園國際機場第一航廈，圓滿完成 5 天 4 夜富士山 3,776m 登頂與五湖漫遊壯舉！</li>
-        </ul>
       </div>
     </section>
 
-    <!-- SECTION 3: Semantic HTML Tables for Accommodation & Food (第三步：核心住宿與美食配置表) -->
+    <!-- SECTION 2: Semantic HTML Tables for Accommodation & Food (第二步：核心住宿與美食配置表) -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <!-- Accommodations Table -->
       <div class="lg:col-span-7 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
@@ -626,7 +446,7 @@
       </div>
     </section>
 
-    <!-- SECTION 4: Interactive Equipment Checklist based on 87cat Guide (官方裝備清單加回) -->
+    <!-- SECTION 3: Interactive Equipment Checklist based on 87cat Guide -->
     <section class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-200">
         <div>
@@ -787,13 +607,13 @@
       </div>
     </section>
 
-    <!-- SECTION 5: Chart.js Altitude & Fatigue Curve -->
+    <!-- SECTION 4: Chart.js Altitude & Fatigue Curve -->
     <section class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
           <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
             <i class="fa-solid fa-chart-area text-rose-600"></i>
-            5 天 4 夜精算：海拔高度爬升與長輩體力負荷雙軸曲線 (Elevation & Stamina Curve)
+            5 天 4 夜精算：海拔高度爬升與長輩體力負荷雙軸曲線 (Elevation &amp; Stamina Curve)
           </h2>
           <p class="text-xs text-slate-500">D1新宿別館(40m) ➔ D2五合目(2,400m)+九合目(3,460m) ➔ D3劍峰(3,776m)+鐘山苑(850m) ➔ D4天上山(1,075m)/新宿 ➔ D5返台</p>
         </div>
@@ -809,64 +629,746 @@
   <footer class="bg-slate-950 border-t border-slate-800 text-slate-400 text-xs py-5 mt-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
       <span class="text-slate-300 font-bold">冒險王 (一站式旅遊規劃大師兼前端介面工程師)</span>
-      <span>檔案版本：20261018_富士山_v2.3.html (v2.4 Final) ｜ 依據貓咪裝人官方 Final 定案規格與星宇開票資訊量身打造</span>
+      <span>檔案版本：2027富士山家族之旅.html (v2.5 行程地圖球標整合版) ｜ 依據貓咪裝人官方 Final 定案規格與星宇開票資訊量身打造</span>
     </div>
   </footer>
 
   <script>
-    let map = null;
-    let markers = [];
-    let currentBaseLayer = 'topo';
+    // =========================================================================
+    // 單一資料來源：每日詳細時間軸、座標、顏色與動線定義（左側卡片與右側地圖共用）
+    // =========================================================================
+    const itineraryData = {
+      '1': {
+        label: 'Day 1',
+        theme: {
+          bg: 'bg-sky-50 border-sky-200',
+          title: 'text-sky-950',
+          pill: 'bg-sky-200/80 text-sky-950'
+        },
+        summary: 'Day 1 (7/27 二)：桃園機場(TPE) ➔ 成田機場(NRT) ➔ 成田特快 N\'EX 直達新宿 ➔ 新宿華盛頓別館寄放行李 ➔ 自由採買 ➔ 入住休息',
+        stay: '宿：新宿華盛頓飯店【別館】（3 間 25㎡ 雙床房 Twin）',
+        defaultFocusNumbers: null,
+        polylines: [
+          {
+            coords: [
+              [35.7647, 140.3864],
+              [35.6896, 139.7006],
+              [35.6865, 139.6942],
+              [35.6889, 139.7026]
+            ],
+            color: '#0284c7',
+            weight: 3.5,
+            dashArray: '7, 6',
+            opacity: 0.85,
+            popup: '<b>🔵 Day 1 動線</b><br>成田機場 ➔ N\'EX 直達新宿站 ➔ 新宿華盛頓別館 ➔ 戶外用品旗艦館'
+          }
+        ],
+        stops: [
+          {
+            num: 1,
+            time: '08:30 - 12:55',
+            emoji: '✈️',
+            tag: '星宇航空',
+            title: '星宇航空 JX800 抵達成田機場第一航廈',
+            desc: '通關迅速，跟隨指標前往地下 1 樓 JR 東日本旅行服務中心，劃位搭乘成田特快 N\'EX。',
+            lat: 35.7647,
+            lng: 140.3864,
+            zoom: 13,
+            color: '#0284c7',
+            searchName: '成田空港 第1ターミナル'
+          },
+          {
+            num: 2,
+            time: '13:45 - 15:10',
+            emoji: '🚄',
+            tag: '直達交通',
+            title: '成田特快 N\'EX 直達 JR 新宿站',
+            desc: '全車指定席，行李架設有密碼鎖，長輩中途無需換車搬行李，舒適補眠 85 分鐘直達新宿。',
+            lat: 35.6896,
+            lng: 139.7006,
+            zoom: 15,
+            color: '#0284c7',
+            searchName: 'JR新宿駅'
+          },
+          {
+            num: 3,
+            time: '15:30',
+            emoji: '🏢',
+            tag: '指定住宿',
+            title: '新宿華盛頓飯店【別館 Annex】Check-in / 寄放大行李',
+            desc: '由地下連通道步行直達。安排 25㎡ 寬敞舒適雙床房，並將不需要帶上山的大行李箱交由櫃檯寄存（已預約 D4 續住，行李無縫留置！）。',
+            lat: 35.6865,
+            lng: 139.6942,
+            zoom: 16,
+            color: '#d97706',
+            searchName: '新宿ワシントンホテル アネックス 別館'
+          },
+          {
+            num: 4,
+            time: '16:00 - 20:00',
+            emoji: '🛍️',
+            tag: '採買與晚餐',
+            title: '新宿戶外用品旗艦館最後補給 ＆ 晚餐',
+            desc: '步行前往新宿南口 Alpen TOKYO 或 L-Breath 戶外用品旗艦館，採購羊毛登山襪、氧氣罐或防風保暖配件。晚餐享用新宿在地利久牛舌或炸豬排。20:30 返回飯店整理輕便登山攻頂小背包，於周邊超商買齊隔天行動乾糧，21:30 就寢儲備精神。',
+            lat: 35.6889,
+            lng: 139.7026,
+            zoom: 16,
+            color: '#059669',
+            searchName: 'Alpen TOKYO 新宿'
+          }
+        ]
+      },
+      '2': {
+        label: 'Day 2',
+        theme: {
+          bg: 'bg-amber-50 border-amber-200',
+          title: 'text-amber-950',
+          pill: 'bg-amber-200/80 text-amber-950'
+        },
+        summary: 'Day 2 (7/28 三)：07:00 新宿出發 ➔ 11:00 富士宮五合目(2,400m)高度適應 ➔ 11:30 起登 ➔ 入住九合目萬年雪山莊(3,460m)',
+        stay: '宿：九合目 萬年雪山莊（含熱咖哩晚餐＋攻頂早點）',
+        defaultFocusNumbers: [2, 3, 4],
+        polylines: [
+          {
+            coords: [
+              [35.6865, 139.6942],
+              [35.3364, 138.7336]
+            ],
+            color: '#64748b',
+            weight: 3,
+            dashArray: '6, 8',
+            opacity: 0.75,
+            popup: '<b>🚐 專屬 10 人座海獅專車</b><br>07:00 新宿出發 ➔ 11:00 富士宮口五合目'
+          },
+          {
+            coords: [
+              [35.3364, 138.7336],
+              [35.3478, 138.7310],
+              [35.3522, 138.7295]
+            ],
+            color: '#0284c7',
+            weight: 4.5,
+            dashArray: '8, 6',
+            opacity: 0.95,
+            popup: '<b>🔵 富士宮登山路線 (起登段)</b><br>五合目(2,400m) ➔ 八合目(3,250m) ➔ 九合目萬年雪山莊(3,460m)'
+          }
+        ],
+        stops: [
+          {
+            num: 1,
+            time: '06:30 - 07:00',
+            emoji: '🚐',
+            tag: '專車集合',
+            title: '晨間退房與集合（新宿華盛頓別館出發）',
+            desc: '由新宿華盛頓別館步行至集合點（僅約 7 分鐘），搭乘專屬 10 人座豐田海獅商務車出發前往靜岡側。（預設地圖聚焦富士山登山段，點擊此卡或「看全段(含東京)」即可飛至新宿）',
+            lat: 35.6865,
+            lng: 139.6942,
+            zoom: 15,
+            color: '#475569',
+            searchName: '新宿ワシントンホテル アネックス 別館'
+          },
+          {
+            num: 2,
+            time: '11:00 - 11:30',
+            emoji: '🔵',
+            tag: '2,400m 起登點',
+            title: '富士宮口五合目 (2,400m) 強制高度適應',
+            desc: '於休息站享用輕食便當、選購木製金剛杖（準備沿途烙印朱印）、深呼吸適應低氣壓。全山最高海拔登山口，來回僅 8.6km！',
+            lat: 35.3364,
+            lng: 138.7336,
+            zoom: 14,
+            color: '#0284c7',
+            searchName: '富士宮口五合目'
+          },
+          {
+            num: 3,
+            time: '11:30 - 17:00',
+            emoji: '🥾',
+            tag: '登山路線',
+            title: '專屬中文嚮導帶領起登（六合目 ➔ 八合目池田館 3,250m）',
+            desc: '配合長輩呼吸節奏採「烏龜小步法」，每 40 分鐘在山屋（六合目、新七合目、元祖七合目、八合目池田館）小憩補水。富士宮線來回僅 8.6km，大幅減少 40% 冗長砂石路！',
+            lat: 35.3478,
+            lng: 138.7310,
+            zoom: 14,
+            color: '#0284c7',
+            searchName: '富士山 富士宮口 八合目 池田館'
+          },
+          {
+            num: 4,
+            time: '17:00',
+            emoji: '🏔️',
+            tag: '3,460m 山屋宿',
+            title: '入住九合目 萬年雪山莊 (3,460m)',
+            desc: '入住高海拔山屋，距山頂僅剩 300 公尺落差！享用熱騰騰漢堡排咖哩飯，欣賞壯觀雲海與夕陽影富士，19:30 熄燈就寢。',
+            lat: 35.3522,
+            lng: 138.7295,
+            zoom: 15,
+            color: '#d97706',
+            searchName: '富士山 九合目 万年雪山荘'
+          }
+        ]
+      },
+      '3': {
+        label: 'Day 3',
+        theme: {
+          bg: 'bg-emerald-50 border-emerald-200',
+          title: 'text-emerald-950',
+          pill: 'bg-emerald-200/80 text-emerald-950'
+        },
+        summary: 'Day 3 (7/29 四)：02:30 攻頂 ➔ 御來光日出 ➔ 3,776m 劍峰最高點 ➔ 11:00 返五合目 ➔ 山宮淺間神社 ➔ 白絲瀑布 ➔ 本栖湖 ➔ 入住鐘山苑',
+        stay: '宿：鐘山苑【有樂 山彥亭】附客房露天風呂・12.5疊+談話室（館內包廂懷石晚宴）',
+        defaultFocusNumbers: null,
+        polylines: [
+          {
+            coords: [
+              [35.3522, 138.7295],
+              [35.3586, 138.7311],
+              [35.3606, 138.7274],
+              [35.3364, 138.7336]
+            ],
+            color: '#0284c7',
+            weight: 4.5,
+            dashArray: '8, 6',
+            opacity: 0.95,
+            popup: '<b>🔵 富士宮攻頂與下山線</b><br>九合目萬年雪山莊 ➔ 山頂奧宮 ➔ 3,776m 劍峰 ➔ 五合目'
+          },
+          {
+            coords: [
+              [35.3364, 138.7336],
+              [35.2672, 138.6315],
+              [35.3131, 138.5878],
+              [35.4658, 138.5833],
+              [35.4647, 138.8211]
+            ],
+            color: '#059669',
+            weight: 3.5,
+            dashArray: null,
+            opacity: 0.85,
+            popup: '<b>🟢 Day 3 西麓順時針巡遊</b><br>五合目 ➔ 山宮淺間神社 ➔ 白絲瀑布 ➔ 本栖湖 ➔ 鐘山苑'
+          }
+        ],
+        stops: [
+          {
+            num: 1,
+            time: '02:30 - 04:30',
+            emoji: '🔦',
+            tag: '星光攻頂',
+            title: '頭燈星光攻頂（九合目 ➔ 富士山山頂淺間大社奧宮）',
+            desc: '只需爬升 1.5 小時即可抵達山頂淺間大社奧宮，對長輩體力消耗最小！',
+            lat: 35.3586,
+            lng: 138.7311,
+            zoom: 15,
+            color: '#0284c7',
+            searchName: '富士山本宮浅間大社 奥宮'
+          },
+          {
+            num: 2,
+            time: '04:45 - 06:00',
+            emoji: '🏆',
+            tag: '3,776m 終極目標',
+            title: '迎接「御來光日出」＆ 登頂「3,776m 劍峰石碑」',
+            desc: '富士宮出口往上步行 10 分鐘馬背坡即直達日本最高峰！拍攝圓夢合影，於山頂郵局寄出明信片。',
+            lat: 35.3606,
+            lng: 138.7274,
+            zoom: 15,
+            color: '#e11d48',
+            searchName: '富士山剣ヶ峰'
+          },
+          {
+            num: 3,
+            time: '06:30 - 11:00',
+            emoji: '🔵',
+            tag: '平安完登',
+            title: '原路慢步平安下山 ➔ 11:00 返抵富士宮口五合目',
+            desc: '穿戴護膝與登山綁腿，沿途隨時有山屋廁所，專車海獅已在登山口等候迎接，送上冰鎮水果毛巾！',
+            lat: 35.3364,
+            lng: 138.7336,
+            zoom: 14,
+            color: '#0284c7',
+            searchName: '富士宮口五合目'
+          },
+          {
+            num: 4,
+            time: '12:00 - 13:00',
+            emoji: '⛩️',
+            tag: '世界遺產',
+            title: '富士山元宮【山宮淺間神社】參拜祈福',
+            desc: '下山途中第一站，世界遺產文化財。古木參道清幽，古老無本殿遙拜所，向整座富士神山獻上感恩。',
+            lat: 35.2672,
+            lng: 138.6315,
+            zoom: 14,
+            color: '#059669',
+            searchName: '山宮浅間神社 富士宮'
+          },
+          {
+            num: 5,
+            time: '13:15 - 14:30',
+            emoji: '🌊',
+            tag: '賞瀑 ＆ 午餐',
+            title: '【白絲瀑布 ＆ 音止瀑布】消暑賞瀑 ＆ 富士宮炒麵午餐',
+            desc: '寬 150 公尺的環狀絕壁噴湧出千道絹絲瀑布，負離子含量極高；於瀑布商店街享用在地名物富士宮炒麵。',
+            lat: 35.3131,
+            lng: 138.5878,
+            zoom: 14,
+            color: '#059669',
+            searchName: '白糸の滝 富士宮'
+          },
+          {
+            num: 6,
+            time: '14:45 - 15:30',
+            emoji: '💴',
+            tag: '紙鈔名景',
+            title: '【本栖湖】千圓紙鈔名景快拍',
+            desc: '欣賞千元紙鈔背面經典富士倒影視角，隨後沿國道 139 號一路向東直奔河口湖。',
+            lat: 35.4658,
+            lng: 138.5833,
+            zoom: 14,
+            color: '#059669',
+            searchName: '本栖湖'
+          },
+          {
+            num: 7,
+            time: '16:00 入住 / 18:30 晚宴',
+            emoji: '♨️',
+            tag: '頂級慶功宿',
+            title: '【富士山溫泉 鐘山苑】山彥亭露天風呂客房 ＆ 甲州牛會席包廂晚宴',
+            desc: '辦理入住後徹底沐浴洗去兩天火山灰，享受客房專屬露天溫泉與三層無邊際露天大浴場！18:30 於飯店包廂內享用【甲州牛會席晚宴】，晚餐與住宿合一免去長輩雙腿鐵腿再次出門舟車勞頓；已安排「高腳桌椅（テーブル席）」，免席地跪坐！',
+            lat: 35.4647,
+            lng: 138.8211,
+            zoom: 14,
+            color: '#d97706',
+            searchName: 'ホテル鐘山苑 山梨'
+          }
+        ]
+      },
+      '4': {
+        label: 'Day 4',
+        theme: {
+          bg: 'bg-rose-50 border-rose-200',
+          title: 'text-rose-950',
+          pill: 'bg-rose-200/80 text-rose-950'
+        },
+        summary: 'Day 4 (7/30 五)：晨湯百匯 ➔ 天上山公園全景纜車+步道 ➔ 湖波午餐 ➔ 大石公園花海 ➔ 甲州和牛秀 ➔ 專車移宿新宿華盛頓別館',
+        stay: '宿：新宿華盛頓飯店【別館】（與 D1 同飯店，無縫領回大行李箱）',
+        defaultFocusNumbers: [1, 2, 3, 4, 5],
+        polylines: [
+          {
+            coords: [
+              [35.4647, 138.8211],
+              [35.5038, 138.7725],
+              [35.5145, 138.7712],
+              [35.5230, 138.7460],
+              [35.4985, 138.7665]
+            ],
+            color: '#059669',
+            weight: 3.5,
+            dashArray: null,
+            opacity: 0.85,
+            popup: '<b>🟢 Day 4 河口湖漫遊動線</b><br>鐘山苑 ➔ 天上山纜車 ➔ 湖波 ➔ 大石公園 ➔ 甲州和牛燒肉秀'
+          },
+          {
+            coords: [
+              [35.4985, 138.7665],
+              [35.6865, 139.6942]
+            ],
+            color: '#64748b',
+            weight: 3,
+            dashArray: '6, 8',
+            opacity: 0.75,
+            popup: '<b>🚐 返東京專車動線</b><br>18:00 河口湖出發 ➔ 20:00 新宿華盛頓飯店【別館】'
+          }
+        ],
+        stops: [
+          {
+            num: 1,
+            time: '08:30 - 10:00',
+            emoji: '♨️',
+            tag: '庭園與退房',
+            title: '鐘山苑悠閒晨湯、百匯早餐 ＆ 兩萬坪庭園抹茶散策後退房',
+            desc: '享受鐘山苑兩萬坪日式庭園漫步散策與抹茶席，大行李直接置於 10 人座海獅專車。',
+            lat: 35.4647,
+            lng: 138.8211,
+            zoom: 14,
+            color: '#d97706',
+            searchName: 'ホテル鐘山苑 山梨'
+          },
+          {
+            num: 2,
+            time: '10:30 - 12:00',
+            emoji: '🚡',
+            tag: '全景健行',
+            title: '【天上山公園全景纜車 ＋ 山頂全景步道輕健行】',
+            desc: '搭乘纜車直達天上山展望台（富士見台），敲響天上の鐘；接著沿著平緩的林間泥土健行步道漫步至「小御嶽神社山頂」，360 度俯瞰整座河口湖湖光山色，並回望昨天親自征服的 3,776m 富士山頂！',
+            lat: 35.5038,
+            lng: 138.7725,
+            zoom: 15,
+            color: '#059669',
+            searchName: '富士山パノラマロープウェイ'
+          },
+          {
+            num: 3,
+            time: '12:15 - 13:45',
+            emoji: '🍱',
+            tag: 'D4 指定午餐',
+            title: '【湖波 (Konami)】湖畔景觀午餐',
+            desc: '指定預約河口湖北岸首排餐廳！面朝逆富士湖景，品嚐熱騰騰蒲燒鰻魚飯、手打蕎麥麵與酥炸公魚定食。',
+            lat: 35.5145,
+            lng: 138.7712,
+            zoom: 15,
+            color: '#e11d48',
+            searchName: '食事処 湖波 河口湖'
+          },
+          {
+            num: 4,
+            time: '14:15 - 15:30',
+            emoji: '🪻',
+            tag: '花海散策',
+            title: '【大石公園】紫色薰衣草花海散策',
+            desc: '7 月下旬紫色花毯滿開！漫步平緩木棧道，享用薰衣草霜淇淋遠眺富士山拍照留念。',
+            lat: 35.5230,
+            lng: 138.7460,
+            zoom: 15,
+            color: '#059669',
+            searchName: '大石公園 河口湖'
+          },
+          {
+            num: 5,
+            time: '16:00 - 17:30',
+            emoji: '🥩',
+            tag: '慶功大宴',
+            title: '【甲州和牛燒肉 秀 (Shu)】慶功大宴',
+            desc: '指定於河口湖高分燒肉名店享用早晚餐！包廂內炭火炙烤頂級甲州黑毛和牛、厚切牛舌與極品牛五花，六人舉杯慶祝全體登頂圓夢！',
+            lat: 35.4985,
+            lng: 138.7665,
+            zoom: 15,
+            color: '#e11d48',
+            searchName: '焼肉 秀 河口湖'
+          },
+          {
+            num: 6,
+            time: '18:00 - 20:00',
+            emoji: '🏢',
+            tag: '專車返東京',
+            title: '專屬海獅專車直達東京 ➔ 入住【新宿華盛頓飯店 別館】領回大行李箱',
+            desc: '返回與 D1 相同的飯店，櫃檯領回寄放的 28 吋大行李箱，進房更衣休息或於新宿周邊藥妝店採買。（預設聚焦河口湖 5 站，點此卡或「看全段(含東京)」即定位新宿）',
+            lat: 35.6865,
+            lng: 139.6942,
+            zoom: 15,
+            color: '#475569',
+            searchName: '新宿ワシントンホテル アネックス 別館'
+          }
+        ]
+      },
+      '5': {
+        label: 'Day 5',
+        theme: {
+          bg: 'bg-purple-50 border-purple-200',
+          title: 'text-purple-950',
+          pill: 'bg-purple-200/80 text-purple-950'
+        },
+        summary: 'Day 5 (7/31 六)：睡到自然醒 ➔ 新宿藥妝百貨補貨 ➔ 10:30 N\'EX 前往成田機場 ➔ 14:10 星宇航空 JX801 ➔ 16:50 返抵桃園機場',
+        stay: '溫暖的家（週六傍晚 17:00 前回到台灣，週日充分休息調節體能）',
+        defaultFocusNumbers: null,
+        polylines: [
+          {
+            coords: [
+              [35.6865, 139.6942],
+              [35.6896, 139.7006],
+              [35.7647, 140.3864]
+            ],
+            color: '#7c3aed',
+            weight: 3.5,
+            dashArray: '7, 6',
+            opacity: 0.85,
+            popup: '<b>🟣 Day 5 返程動線</b><br>新宿華盛頓別館 ➔ N\'EX 直達成田機場 ➔ 星宇 JX801 返台'
+          }
+        ],
+        stops: [
+          {
+            num: 1,
+            time: '08:30 - 10:00',
+            emoji: '🏢',
+            tag: '悠閒退房',
+            title: '新宿華盛頓飯店【別館】悠閒早餐、整理戰利品與退房',
+            desc: '無需摸黑清晨趕路！長輩可以在飯店悠閒整理登頂證書與伴手禮，也可順道於新宿藥妝百貨最後補貨。',
+            lat: 35.6865,
+            lng: 139.6942,
+            zoom: 15,
+            color: '#475569',
+            searchName: '新宿ワシントンホテル アネックス 別館'
+          },
+          {
+            num: 2,
+            time: '10:30 - 12:00',
+            emoji: '🚄',
+            tag: '直達交通',
+            title: 'JR 新宿站搭乘成田特快 N\'EX 直達成田機場',
+            desc: '約 12:00 抵達成田機場第一航廈，提前 2 小時完成報到與行李托運（每人 23kg 額度充足）。',
+            lat: 35.6896,
+            lng: 139.7006,
+            zoom: 15,
+            color: '#0284c7',
+            searchName: 'JR新宿駅'
+          },
+          {
+            num: 3,
+            time: '12:30 - 16:50',
+            emoji: '✈️',
+            tag: '星宇返台',
+            title: '成田機場第一航廈免稅採買 ➔ 14:10 星宇航空 JX801 ➔ 16:50 返抵桃園機場',
+            desc: '12:30 - 13:40 於機場免稅店採購東京芭娜娜、白色戀人、獺祭清酒等禮品。搭乘精品級 A350 客機舒適座艙，下午 16:50 準時降落桃園國際機場第一航廈，圓滿完成 5 天 4 夜富士山 3,776m 登頂與五湖漫遊壯舉！',
+            lat: 35.7647,
+            lng: 140.3864,
+            zoom: 13,
+            color: '#7c3aed',
+            searchName: '成田空港 第1ターミナル'
+          }
+        ]
+      },
+      'all': {
+        label: '全行程總覽',
+        theme: {
+          bg: 'bg-slate-100 border-slate-300',
+          title: 'text-slate-900',
+          pill: 'bg-slate-800 text-white'
+        },
+        summary: '🗺️ 全行程 12 大核心節點順向總覽：新宿 ➔ 富士宮登山線 ➔ 3,776m 劍峰 ➔ 靜岡西麓世界遺產 ➔ 河口湖五湖名景 ➔ 和牛慶功',
+        stay: '預設聚焦富士山與五湖區域（可按「看全段(含東京)」或點擊 1 號定位新宿）',
+        defaultFocusNumbers: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        polylines: [
+          {
+            coords: [
+              [35.3364, 138.7336],
+              [35.3522, 138.7295],
+              [35.3606, 138.7274]
+            ],
+            color: '#0284c7',
+            weight: 4.5,
+            dashArray: '8, 6',
+            opacity: 0.95,
+            popup: '<b>🔵 富士宮登山路線 (Fujinomiya Route)</b><br>來回僅 8.6km，直攻最高峰 3,776m 劍峰'
+          },
+          {
+            coords: [
+              [35.3364, 138.7336],
+              [35.2672, 138.6315],
+              [35.3131, 138.5878],
+              [35.4658, 138.5833],
+              [35.4647, 138.8211],
+              [35.5038, 138.7725],
+              [35.5145, 138.7712],
+              [35.5230, 138.7460],
+              [35.4985, 138.7665]
+            ],
+            color: '#059669',
+            weight: 3.5,
+            dashArray: null,
+            opacity: 0.8,
+            popup: '<b>🟢 順時針無回頭路巡遊動線</b><br>D3 西麓（山宮淺間神社 ➔ 白絲瀑布 ➔ 本栖湖 ➔ 鐘山苑）➔ D4 河口湖（天上山 ➔ 湖波 ➔ 大石公園 ➔ 和牛秀）'
+          }
+        ],
+        stops: [
+          {
+            num: 1,
+            time: 'D1 & D4 宿',
+            emoji: '🏢',
+            tag: '東京基地',
+            title: '新宿華盛頓飯店【別館 Annex】',
+            desc: '已升級安排別館 25㎡ 雙床大客房 (Twin)！地下道直通新宿站，D4 續住無縫領回 28 吋大行李箱。',
+            lat: 35.6865,
+            lng: 139.6942,
+            zoom: 15,
+            color: '#475569',
+            searchName: '新宿ワシントンホテル アネックス 別館'
+          },
+          {
+            num: 2,
+            time: 'D2 起登 / D3 返',
+            emoji: '🔵',
+            tag: '2,400m',
+            title: '富士宮口五合目',
+            desc: '全山最高海拔登山口，來回僅 8.6km，D2 11:30 起登、D3 11:00 完登。',
+            lat: 35.3364,
+            lng: 138.7336,
+            zoom: 14,
+            color: '#0284c7',
+            searchName: '富士宮口五合目'
+          },
+          {
+            num: 3,
+            time: 'D2 宿',
+            emoji: '🏔️',
+            tag: '3,460m',
+            title: '九合目 萬年雪山莊',
+            desc: 'D2 入住高海拔山屋！離山頂僅剩 300m 爬升，隔天凌晨只需走 1.5 小時。',
+            lat: 35.3522,
+            lng: 138.7295,
+            zoom: 14,
+            color: '#d97706',
+            searchName: '富士山 九合目 万年雪山荘'
+          },
+          {
+            num: 4,
+            time: 'D3 晨',
+            emoji: '🏆',
+            tag: '3,776m',
+            title: '富士山最高峰・劍峰',
+            desc: '日本第一最高點三角點！富士宮線登頂出奧宮走 10 分鐘即達劍峰碑。',
+            lat: 35.3606,
+            lng: 138.7274,
+            zoom: 14,
+            color: '#e11d48',
+            searchName: '富士山剣ヶ峰'
+          },
+          {
+            num: 5,
+            time: 'D3 午',
+            emoji: '⛩️',
+            tag: '世界遺產',
+            title: '富士山元宮 山宮淺間神社',
+            desc: 'D3 下山首站！淺間神社最初發祥地，古老無本殿遙拜所向靈峰感恩。',
+            lat: 35.2672,
+            lng: 138.6315,
+            zoom: 14,
+            color: '#059669',
+            searchName: '山宮浅間神社 富士宮'
+          },
+          {
+            num: 6,
+            time: 'D3 午餐',
+            emoji: '🌊',
+            tag: '名勝消暑',
+            title: '白絲瀑布 ＆ 音止瀑布',
+            desc: '富士山伏流水形成數百道絹絲白瀑，涼爽愜意，並於此享用富士宮炒麵午餐。',
+            lat: 35.3131,
+            lng: 138.5878,
+            zoom: 14,
+            color: '#059669',
+            searchName: '白糸の滝 富士宮'
+          },
+          {
+            num: 7,
+            time: 'D3 下午',
+            emoji: '💴',
+            tag: '紙鈔名景',
+            title: '本栖湖 (千圓日幣展望台)',
+            desc: 'D3 順路快拍！千元日鈔背面富士倒影取景處，隨即沿國道 139 東行至河口湖。',
+            lat: 35.4658,
+            lng: 138.5833,
+            zoom: 14,
+            color: '#059669',
+            searchName: '本栖湖'
+          },
+          {
+            num: 8,
+            time: 'D3 宿 / 晚宴',
+            emoji: '♨️',
+            tag: '慶功名宿',
+            title: '鐘山苑・有樂 山彥亭 (客房露天風呂)',
+            desc: '12.5疊+談話室附專屬露天溫泉！三層無邊際風呂，館內包廂享用甲州牛懷石料理。',
+            lat: 35.4647,
+            lng: 138.8211,
+            zoom: 14,
+            color: '#d97706',
+            searchName: 'ホテル鐘山苑 山梨'
+          },
+          {
+            num: 9,
+            time: 'D4 上午',
+            emoji: '🚡',
+            tag: '全景健行',
+            title: '天上山公園全景纜車 ＋ 山頂全景步道',
+            desc: 'D4 晨間健行！纜車直上 1,075m，沿平緩林道漫步至山頂，360 度俯瞰全湖。',
+            lat: 35.5038,
+            lng: 138.7725,
+            zoom: 15,
+            color: '#059669',
+            searchName: '富士山パノラマロープウェイ'
+          },
+          {
+            num: 10,
+            time: 'D4 午餐',
+            emoji: '🍱',
+            tag: '指定美食',
+            title: '湖波 (Konami) 湖畔景觀料理',
+            desc: '河口湖北岸首排！邊賞湖景逆富士，邊享用現烤鰻魚飯與手打蕎麥麵。',
+            lat: 35.5145,
+            lng: 138.7712,
+            zoom: 15,
+            color: '#e11d48',
+            searchName: '食事処 湖波 河口湖'
+          },
+          {
+            num: 11,
+            time: 'D4 下午',
+            emoji: '🪻',
+            tag: '花海散策',
+            title: '大石公園 (湖畔薰衣草花海)',
+            desc: '7 月下旬盛開的紫色花毯！全平緩木棧道，享用薰衣草冰淇淋遠眺富士山。',
+            lat: 35.5230,
+            lng: 138.7460,
+            zoom: 15,
+            color: '#059669',
+            searchName: '大石公園 河口湖'
+          },
+          {
+            num: 12,
+            time: 'D4 晚餐',
+            emoji: '🥩',
+            tag: '慶功大宴',
+            title: '甲州和牛燒肉 秀 (Shu)',
+            desc: '河口湖高分和牛燒肉盛宴，包廂內舉杯慶祝全體登頂圓夢！',
+            lat: 35.4985,
+            lng: 138.7665,
+            zoom: 15,
+            color: '#e11d48',
+            searchName: '焼肉 秀 河口湖'
+          }
+        ]
+      }
+    };
 
-    // 免 API Key、專為嵌入設計之高可用圖磚
+    // =========================================================================
+    // 地圖與互動狀態
+    // =========================================================================
+    let map = null;
     let layerTopo = null;
     let layerSatGroup = null;
+    let activeRouteLayer = null;
+    let currentDayKey = '1';
+    let currentMarkers = []; // { index, num, stop, marker }
+    let activeStopIndex = -1;
 
-    const coordinatesList = [
-      { id: 1, name: "🏆 富士山最高峰・劍峰 (3,776m)", lat: 35.3606, lng: 138.7274, searchName: "富士山剣ヶ峰", note: "日本最高峰三角點！富士宮線登頂走 10 分鐘即達劍峰碑", color: "#e11d48" },
-      { id: 2, name: "🔵 富士宮口五合目 (2,400m)", lat: 35.3364, lng: 138.7336, searchName: "富士宮口五合目", note: "全山最高海拔起登點，來回僅 8.6km 距離最短", color: "#0284c7" },
-      { id: 3, name: "🏔️ 九合目萬年雪山莊 (3,460m)", lat: 35.3522, lng: 138.7295, searchName: "富士山 万年雪山荘", note: "D2 登山宿！離山頂僅剩 300m 爬升，攻頂最輕鬆", color: "#0284c7" },
-      { id: 4, name: "⛩️ 富士山元宮 山宮淺間神社", lat: 35.2672, lng: 138.6315, searchName: "山宮浅間神社 富士宮", note: "D3 下山首站世界遺產，古老無本殿遙拜所", color: "#059669" },
-      { id: 5, name: "🌊 白絲瀑布 ＆ 音止瀑布", lat: 35.3131, lng: 138.5878, searchName: "白糸の滝 富士宮", note: "D3 下山清涼聖地！富士山伏流水飛瀑與炒麵美食", color: "#059669" },
-      { id: 6, name: "💴 本栖湖 (千圓日幣展望台)", lat: 35.4658, lng: 138.5833, searchName: "本栖湖", note: "D3 順路快拍！千元日鈔背面富士倒影取景處", color: "#059669" },
-      { id: 7, name: "♨️ 鐘山苑・有樂 山彥亭 (客房露天風呂)", lat: 35.4647, lng: 138.8211, searchName: "ホテル鐘山苑 山梨", note: "D3 頂級慶功宿！12.5疊+談話室附專屬露天溫泉，包廂和牛懷石宴", color: "#d97706" },
-      { id: 8, name: "🏨 風のテラス KUKUNA (河口湖)", lat: 35.5131, lng: 138.7745, searchName: "風のテラスKUKUNA", note: "備選頂級名宿！全室逆富士首排，無邊際天空露天溫泉", color: "#d97706" },
-      { id: 9, name: "🚡 天上山公園全景纜車 ＋ 全景步道", lat: 35.5038, lng: 138.7725, searchName: "富士山パノラマロープウェイ", note: "D4 健行首選！搭纜車登頂走 15 分鐘全景步道俯瞰全景", color: "#059669" },
-      { id: 10, name: "🍱 湖波 (Konami) 湖畔景觀餐廳", lat: 35.5145, lng: 138.7712, searchName: "食事処 湖波 河口湖", note: "D4 午餐指定！北岸首排鰻魚飯與手打蕎麥麵", color: "#e11d48" },
-      { id: 11, name: "🪻 大石公園 (湖畔花海散策)", lat: 35.5230, lng: 138.7460, searchName: "大石公園 河口湖", note: "D4 漫步紫色薰衣草花毯木棧道，品嚐霜淇淋", color: "#059669" },
-      { id: 12, name: "🥩 甲州和牛燒肉 秀 (Shu)", lat: 35.4985, lng: 138.7665, searchName: "焼肉 秀 河口湖", note: "河口湖高分和牛燒肉盛宴，包廂慶功", color: "#e11d48" },
-      { id: 13, name: "🏢 新宿華盛頓飯店【別館 Annex】", lat: 35.6865, lng: 139.6942, searchName: "新宿ワシントンホテル アネックス 別館", note: "D1 & D4 住宿！25㎡ 雙床大客房，地下道直通新宿站，寄放大行李", color: "#475569" }
-    ];
-
-    window.onload = function() {
+    window.onload = function () {
       initInteractiveMap();
       initAltitudeChart();
+      switchDay('1');
     };
 
     function initInteractiveMap() {
       if (typeof L === 'undefined') return;
-
       const mapContainer = document.getElementById('interactiveMap');
       if (!mapContainer || map) return;
 
       try {
-        // 富士山至河口湖全域視野
         map = L.map('interactiveMap', {
           scrollWheelZoom: false
         }).setView([35.42, 138.68], 11);
 
-        // 1. ESRI World Topo Map：專為高山地形設計，無 403 阻擋、免 API Key
+        // 1. ESRI World Topo Map（高可用、免 API Key）
         layerTopo = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
           maxZoom: 18,
           attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ, TomTom'
         });
 
-        // 容錯備援：若 ESRI 偶發延遲自動切換備用開源圖磚
-        layerTopo.on('tileerror', function(error, tile) {
-          tile.src = 'https://tile.opentopomap.org/' + map.getZoom() + '/' + tile.coords.x + '/' + tile.coords.y + '.png';
+        // 容錯備援：若 ESRI 偶發延遲自動切換 OpenTopoMap
+        layerTopo.on('tileerror', function (error, tile) {
+          if (tile && tile.coords) {
+            tile.src = 'https://tile.opentopomap.org/' + map.getZoom() + '/' + tile.coords.x + '/' + tile.coords.y + '.png';
+          }
         });
 
-        // 2. ESRI 衛星混合圖（Satellite + Reference Labels）
+        // 2. ESRI 衛星混合圖（Satellite + Labels）
         const satBase = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
           maxZoom: 18,
           attribution: 'Tiles &copy; Esri, Maxar, Earthstar Geographics'
@@ -876,73 +1378,23 @@
         });
         layerSatGroup = L.layerGroup([satBase, satLabels]);
 
-        // 預設載入專業等高地形圖
+        // 預設載入等高地形圖
         layerTopo.addTo(map);
 
-        // 繪製富士宮登山路線 Polyline (Blue)
-        const fujinomiyaTrail = [
-          [35.3364, 138.7336], // 5th Station (2,400m)
-          [35.3522, 138.7295], // 9th Station (3,460m)
-          [35.3606, 138.7274]  // Summit Kengamine (3,776m)
-        ];
-        L.polyline(fujinomiyaTrail, {
-          color: '#0284c7',
-          weight: 4.5,
-          dashArray: '8, 6',
-          opacity: 0.95
-        }).addTo(map).bindPopup('<b>🔵 富士宮登山路線 (Fujinomiya Route)</b><br>來回僅 8.6km，直攻最高峰 3,776m 劍峰');
+        // 專屬圖層存放當日路線與球標
+        activeRouteLayer = L.layerGroup().addTo(map);
 
-        // 繪製順時針巡遊動線 Polyline (Green)
-        const clockwiseTour = [
-          [35.3364, 138.7336], // 五合目下山
-          [35.2672, 138.6315], // 山宮淺間神社
-          [35.3131, 138.5878], // 白絲瀑布
-          [35.4658, 138.5833], // 本栖湖
-          [35.4647, 138.8211], // 鐘山苑
-          [35.5038, 138.7725], // 天上山纜車
-          [35.5145, 138.7712], // 湖波 (Konami)
-          [35.5230, 138.7460]  // 大石公園
-        ];
-        L.polyline(clockwiseTour, {
-          color: '#059669',
-          weight: 3.5,
-          opacity: 0.75
-        }).addTo(map).bindPopup('<b>🟢 順時針無回頭路巡遊動線 (D3 西麓 ➔ D4 河口湖)</b>');
-
-        coordinatesList.forEach(item => {
-          const customIcon = L.divIcon({
-            className: 'custom-pin',
-            html: `<div style="background-color: ${item.color}; width: 14px; height: 14px; border-radius: 50%; border: 2.5px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.35);"></div>`,
-            iconSize: [14, 14],
-            iconAnchor: [7, 7]
-          });
-
-          const marker = L.marker([item.lat, item.lng], { icon: customIcon }).addTo(map)
-            .bindPopup(`
-              <div style="padding:2px; font-family:'Noto Sans TC',sans-serif;">
-                <b style="font-size:13px;color:#0f172a;">${item.name}</b><br>
-                <span style="font-size:11px;color:#475569;">${item.note}</span><br>
-                <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.searchName)}" target="_blank" style="display:inline-block;margin-top:6px;padding:3px 8px;background:#059669;color:#ffffff;border-radius:6px;font-size:11px;text-decoration:none;font-weight:bold;">🗺️ 開啟 Google Maps 導航</a>
-              </div>
-            `);
-          markers.push({ id: item.id, lat: item.lat, lng: item.lng, instance: marker });
-        });
-
-        resetMapBounds();
-
-        // 尺寸自適應監聽
+        // 容器尺寸變化監聽
         const resizeObserver = new ResizeObserver(() => {
           if (map) map.invalidateSize();
         });
         resizeObserver.observe(mapContainer);
-        setTimeout(() => { if (map) map.invalidateSize(); }, 300);
-
+        setTimeout(() => { if (map) map.invalidateSize(); }, 250);
       } catch (err) {
-        console.error("Map initialization error:", err);
+        console.error('Map initialization error:', err);
       }
     }
 
-    // 圖層切換函數
     function switchBaseLayer(layerType) {
       if (!map) return;
       const btnTopo = document.getElementById('btnLayerTopo');
@@ -951,53 +1403,248 @@
       if (layerType === 'topo') {
         if (map.hasLayer(layerSatGroup)) map.removeLayer(layerSatGroup);
         if (!map.hasLayer(layerTopo)) map.addLayer(layerTopo);
-        currentBaseLayer = 'topo';
-        if (btnTopo) btnTopo.className = "px-2.5 py-1 rounded-lg bg-white text-rose-700 shadow-sm transition flex items-center gap-1";
-        if (btnSat) btnSat.className = "px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center gap-1";
+        if (btnTopo) btnTopo.className = 'px-2.5 py-1 rounded-lg bg-white text-rose-700 shadow-sm transition flex items-center gap-1';
+        if (btnSat) btnSat.className = 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center gap-1';
       } else if (layerType === 'sat') {
         if (map.hasLayer(layerTopo)) map.removeLayer(layerTopo);
         if (!map.hasLayer(layerSatGroup)) map.addLayer(layerSatGroup);
-        currentBaseLayer = 'sat';
-        if (btnSat) btnSat.className = "px-2.5 py-1 rounded-lg bg-white text-sky-700 shadow-sm transition flex items-center gap-1";
-        if (btnTopo) btnTopo.className = "px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center gap-1";
+        if (btnSat) btnSat.className = 'px-2.5 py-1 rounded-lg bg-white text-sky-700 shadow-sm transition flex items-center gap-1';
+        if (btnTopo) btnTopo.className = 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center gap-1';
       }
     }
 
-    function focusLocation(lat, lng, zoomLevel = 14) {
-      if (!map) return;
-      map.flyTo([lat, lng], zoomLevel, { animate: true, duration: 1.2 });
-      const target = markers.find(m => Math.abs(m.lat - lat) < 0.001 && Math.abs(m.lng - lng) < 0.001);
-      if (target) {
-        setTimeout(() => { target.instance.openPopup(); }, 1200);
-      }
-    }
+    function switchDay(dayKey) {
+      const data = itineraryData[dayKey];
+      if (!data) return;
+      currentDayKey = String(dayKey);
+      activeStopIndex = -1;
 
-    function resetMapBounds() {
-      if (!map) return;
-      // 聚焦於富士山與五湖區域 (排除東京新宿點避免比例尺過大)
-      const regionalCoords = coordinatesList.filter(c => c.id !== 13).map(c => [c.lat, c.lng]);
-      const bounds = L.latLngBounds(regionalCoords);
-      map.fitBounds(bounds, { padding: [35, 35] });
-    }
-
-    function switchDay(dayIndex) {
-      const panels = document.querySelectorAll('.day-panel');
-      panels.forEach(p => p.classList.add('hidden'));
-
-      const buttons = document.querySelectorAll('.tab-btn');
-      buttons.forEach(btn => {
+      // 1. 更新 Tab 按鈕樣式
+      document.querySelectorAll('#dayTabs .tab-btn').forEach(btn => {
         btn.classList.remove('active');
         btn.classList.add('text-slate-600');
       });
-
-      const targetPanel = document.getElementById(`day-content-${dayIndex}`);
-      if (targetPanel) targetPanel.classList.remove('hidden');
-
-      const targetBtn = document.getElementById(`tab-btn-${dayIndex}`);
-      if (targetBtn) {
-        targetBtn.classList.remove('text-slate-600');
-        targetBtn.classList.add('active');
+      const activeBtn = document.getElementById(`tab-btn-${currentDayKey}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-600');
+        activeBtn.classList.add('active');
       }
+
+      // 2. 更新摘要 Banner
+      const bannerEl = document.getElementById('daySummaryBanner');
+      if (bannerEl) {
+        bannerEl.innerHTML = `
+          <div class="${data.theme.bg} border p-3.5 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-bold ${data.theme.title} text-sm">${data.summary}</span>
+            <span class="${data.theme.pill} px-2.5 py-1 rounded-full font-bold">${data.stay}</span>
+          </div>
+        `;
+      }
+
+      // 3. 更新左側標題與站點數量
+      const countBadge = document.getElementById('stopCountBadge');
+      if (countBadge) {
+        countBadge.textContent = `${data.label}・共 ${data.stops.length} 個球標站點`;
+      }
+
+      // 4. 控制「看全段(含東京)」按鈕顯示
+      const btnFitFull = document.getElementById('btnFitFull');
+      if (btnFitFull) {
+        if (Array.isArray(data.defaultFocusNumbers) && data.defaultFocusNumbers.length < data.stops.length) {
+          btnFitFull.classList.remove('hidden');
+        } else {
+          btnFitFull.classList.add('hidden');
+        }
+      }
+
+      // 5. 渲染左側結構化時間軸卡片
+      renderTimelineCards(data);
+
+      // 6. 重繪右側地圖路線與數字球標
+      renderMapForDay(data);
+
+      // 7. 自動調整地圖視野至當日範圍
+      fitCurrentDayBounds(false);
+    }
+
+    function renderTimelineCards(data) {
+      const container = document.getElementById('timelineList');
+      if (!container) return;
+
+      const html = data.stops.map((stop, idx) => {
+        const isLast = idx === data.stops.length - 1;
+        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.searchName)}`;
+        return `
+          <div class="relative flex items-stretch gap-3">
+            <!-- 左側球標編號與時間軸連接線 -->
+            <div class="flex flex-col items-center shrink-0 pt-2.5">
+              <div
+                id="timeline-ball-${idx}"
+                onclick="selectStop(${idx}, true)"
+                class="timeline-ball w-8 h-8 rounded-full border-2 border-white text-white font-extrabold text-sm flex items-center justify-center shadow-md cursor-pointer z-10"
+                style="background-color: ${stop.color};"
+                title="定位球標 #${stop.num}"
+              >${stop.num}</div>
+              ${isLast ? '' : '<div class="w-0.5 flex-1 bg-slate-200 my-1 min-h-[24px]"></div>'}
+            </div>
+
+            <!-- 行程內容卡片 -->
+            <div
+              id="stop-card-${idx}"
+              onclick="selectStop(${idx}, true)"
+              class="stop-card flex-1 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl p-3 cursor-pointer shadow-sm"
+            >
+              <div class="flex flex-wrap items-start justify-between gap-2 mb-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+                    <i class="fa-regular fa-clock mr-1 text-slate-500"></i>${stop.time}
+                  </span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-md text-white" style="background-color: ${stop.color};">
+                    ${stop.tag}
+                  </span>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onclick="event.stopPropagation(); selectStop(${idx}, true)"
+                    class="text-[11px] bg-rose-100 hover:bg-rose-200 text-rose-800 px-2 py-0.5 rounded font-bold transition"
+                  >📍 定位</button>
+                  <a
+                    href="${mapsUrl}"
+                    target="_blank"
+                    onclick="event.stopPropagation()"
+                    class="text-[11px] bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-0.5 rounded font-bold transition"
+                  >🗺️ 導航</a>
+                </div>
+              </div>
+              <h4 class="text-sm font-bold text-slate-900 leading-snug">
+                <span class="mr-1">${stop.emoji}</span>${stop.title}
+              </h4>
+              <p class="text-xs text-slate-600 leading-relaxed mt-1">${stop.desc}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = html;
+      container.scrollTop = 0;
+    }
+
+    function renderMapForDay(data) {
+      if (!map || !activeRouteLayer) return;
+      activeRouteLayer.clearLayers();
+      currentMarkers = [];
+
+      // 繪製動線 Polyline
+      (data.polylines || []).forEach(line => {
+        const poly = L.polyline(line.coords, {
+          color: line.color,
+          weight: line.weight || 4,
+          dashArray: line.dashArray || null,
+          opacity: line.opacity !== undefined ? line.opacity : 0.85
+        }).addTo(activeRouteLayer);
+        if (line.popup) {
+          poly.bindPopup(`<div style="font-family:'Noto Sans TC',sans-serif;font-size:12px;line-height:1.45;">${line.popup}</div>`);
+        }
+      });
+
+      // 繪製數字球標 Marker
+      data.stops.forEach((stop, idx) => {
+        const ballIcon = L.divIcon({
+          className: 'custom-ball-icon',
+          html: `<div class="map-ball-pin" style="background-color: ${stop.color};">${stop.num}</div>`,
+          iconSize: [30, 30],
+          iconAnchor: [15, 15],
+          popupAnchor: [0, -16]
+        });
+
+        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.searchName)}`;
+        const marker = L.marker([stop.lat, stop.lng], { icon: ballIcon })
+          .addTo(activeRouteLayer)
+          .bindPopup(`
+            <div style="padding:2px;font-family:'Noto Sans TC',sans-serif;max-width:240px;">
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+                <span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:9999px;background:${stop.color};color:#fff;font-weight:800;font-size:12px;flex-shrink:0;">${stop.num}</span>
+                <b style="font-size:13px;color:#0f172a;line-height:1.3;">${stop.emoji} ${stop.title}</b>
+              </div>
+              <div style="font-size:11px;color:#64748b;margin-bottom:4px;">🕒 ${stop.time} ｜ ${stop.tag}</div>
+              <div style="font-size:11px;color:#334155;line-height:1.45;">${stop.desc}</div>
+              <a href="${mapsUrl}" target="_blank" style="display:inline-block;margin-top:7px;padding:3px 9px;background:#059669;color:#ffffff;border-radius:6px;font-size:11px;text-decoration:none;font-weight:bold;">🗺️ 開啟 Google Maps 導航</a>
+            </div>
+          `);
+
+        marker.on('click', () => {
+          selectStop(idx, false);
+          const cardEl = document.getElementById(`stop-card-${idx}`);
+          if (cardEl) {
+            cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        });
+
+        currentMarkers.push({ index: idx, num: stop.num, stop, marker });
+      });
+    }
+
+    function selectStop(stopIndex, shouldFly = true) {
+      const target = currentMarkers[stopIndex];
+      if (!target || !map) return;
+
+      activeStopIndex = stopIndex;
+
+      // 1. 清除舊有高亮
+      document.querySelectorAll('.stop-card.is-active').forEach(el => el.classList.remove('is-active'));
+      currentMarkers.forEach(item => {
+        item.marker.setZIndexOffset(0);
+        const el = item.marker.getElement();
+        if (el) {
+          const pin = el.querySelector('.map-ball-pin');
+          if (pin) pin.classList.remove('is-active');
+        }
+      });
+
+      // 2. 高亮目標左側卡片與右側地圖球標
+      const cardEl = document.getElementById(`stop-card-${stopIndex}`);
+      if (cardEl) {
+        cardEl.classList.add('is-active');
+      }
+
+      target.marker.setZIndexOffset(1000);
+      const targetEl = target.marker.getElement();
+      if (targetEl) {
+        const pin = targetEl.querySelector('.map-ball-pin');
+        if (pin) pin.classList.add('is-active');
+      }
+
+      // 3. 平滑飛躍定位並開啟 popup
+      if (shouldFly) {
+        const stop = target.stop;
+        map.flyTo([stop.lat, stop.lng], stop.zoom || 14, { animate: true, duration: 0.9 });
+        setTimeout(() => {
+          if (activeStopIndex === stopIndex && target.marker) {
+            target.marker.openPopup();
+          }
+        }, 450);
+      }
+    }
+
+    function fitCurrentDayBounds(includeAll = false) {
+      if (!map) return;
+      const data = itineraryData[currentDayKey];
+      if (!data || !data.stops || data.stops.length === 0) return;
+
+      let targetStops = data.stops;
+      if (!includeAll && Array.isArray(data.defaultFocusNumbers) && data.defaultFocusNumbers.length > 0) {
+        const filtered = data.stops.filter(s => data.defaultFocusNumbers.includes(s.num));
+        if (filtered.length > 0) targetStops = filtered;
+      }
+
+      if (targetStops.length === 1) {
+        map.flyTo([targetStops[0].lat, targetStops[0].lng], targetStops[0].zoom || 14, { animate: true, duration: 0.7 });
+        return;
+      }
+
+      const bounds = L.latLngBounds(targetStops.map(s => [s.lat, s.lng]));
+      map.fitBounds(bounds, { padding: [45, 45], maxZoom: 15 });
     }
 
     function updateProgress() {
